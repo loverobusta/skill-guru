@@ -2,149 +2,301 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Skills Mapper Dashboard</title>
-<meta name="claude:search" content="A personal skills dashboard. It reads the work experience of people in similar job roles, deprojects it into practice projects (one big, one troubleshooting, several small), ranks the most requested skills across all profiles, and tracks what you know and plan to learn with scores and a learn-next list. Dark dashboard style, like a skills-gap tracker.">
+<title>skills mapper dashboard</title>
+<meta name="claude:search" content="A personal skills analyser dashboard. It reads the work experience of people in similar job roles, turns it into practice projects (one big, one troubleshooting, several small), charts which skills are most requested, and tracks what you know with a tickable skill checklist and a project bucket with reminders. Dark, colourful dashboard with rings, bars, a skills heat map and a sticky checklist sidebar.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0f1218;--card:#171c26;--card2:#1d2431;--line:#2a3344;--tx:#e6eaf2;--mut:#8f9bb3;--ac:#6ea8fe;--ok:#4cc38a;--warn:#f0b35a;--bad:#ef6f6f}
+/* Direction: deep ink-blue canvas, glass cards, teal and amber accents, three project colours (blue big, coral troubleshooting, green small). Layout: sticky pill nav, charts on top, sticky checklist sidebar. */
+:root{
+  --bg:#0a0f1f; --bg2:#0f1730; --card:rgba(24,33,60,.78); --card2:#1b2647; --line:rgba(140,165,225,.17);
+  --tx:#eaf0ff; --mut:#98a6c8; --ac:#2dd4bf; --ac2:#fbbf24; --ok:#4ade80; --warn:#fbbf24; --bad:#fb7185;
+  --big:#60a5fa; --inc:#fb7185; --sm:#34d399;
+  --disp:'Sora',system-ui,sans-serif; --body:'DM Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  color-scheme:dark;
+}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-.wrap{max-width:1100px;margin:0 auto;padding:24px 16px 80px}
-h1{font-size:24px;margin:0 0 4px}h2{font-size:18px;margin:0 0 10px}h3{font-size:15px;margin:14px 0 6px}
-.sub{color:var(--mut);margin:0 0 14px}
-.flow{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:18px;font-size:13px}
-.flow span{padding:4px 10px;border-radius:14px;background:var(--card2);border:1px solid var(--line)}
-.flow i{color:var(--mut);font-style:normal}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
-label{display:block;font-size:12px;color:var(--mut);margin:10px 0 4px;text-transform:uppercase;letter-spacing:.05em}
-input,textarea,select{width:100%;background:var(--bg);color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:9px 10px;font:inherit}
-select{width:auto;padding:5px 8px}
+html{background:var(--bg)}
+body{margin:0;color:var(--tx);font:15px/1.55 var(--body);background:
+  radial-gradient(900px 500px at 8% -8%,rgba(45,212,191,.16),transparent 60%),
+  radial-gradient(800px 520px at 100% 0%,rgba(251,191,36,.10),transparent 60%),
+  radial-gradient(700px 600px at 50% 110%,rgba(96,165,250,.12),transparent 60%),var(--bg);background-attachment:fixed;min-height:100%}
+.wrap{max-width:1320px;margin:0 auto;padding:22px 16px 90px}
+h1,h2,h3,h4{font-family:var(--disp);letter-spacing:-.01em;text-wrap:balance}
+h1{font-size:26px;margin:0}h2{font-size:18px;margin:0 0 10px}h3{font-size:14px;margin:16px 0 6px;color:var(--tx)}
+.brand{display:flex;gap:14px;align-items:center;margin-bottom:16px}
+.logo{width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,#2dd4bf,#60a5fa);display:grid;place-items:center;box-shadow:0 8px 30px rgba(45,212,191,.3);flex:none}
+.sub{color:var(--mut);margin:2px 0 0;font-size:14px}
+.nav{position:sticky;top:0;z-index:6;display:flex;gap:6px;overflow-x:auto;padding:8px;margin:0 0 16px;background:rgba(10,15,31,.82);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:18px;scrollbar-width:thin}
+.tab{display:flex;gap:8px;align-items:center;white-space:nowrap;padding:9px 14px;border-radius:12px;border:1px solid transparent;background:transparent;color:var(--mut);font:600 14px var(--body);cursor:pointer;transition:background .15s,color .15s}
+.tab:hover{color:var(--tx);background:rgba(255,255,255,.05)}
+.tab.on{color:#06222a;background:linear-gradient(135deg,var(--ac),#7ee8d8);box-shadow:0 6px 20px rgba(45,212,191,.28)}
+.tab svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.tab small{font-size:10px;font-weight:500;opacity:.75}
+.tab .n{font-size:12px;opacity:.85}
+.tab.sm2{padding:6px 12px;font-size:13px;border:1px solid var(--line)}
+.tab.sm2.on{border-color:transparent}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:16px;box-shadow:0 10px 30px rgba(0,0,0,.22);backdrop-filter:blur(6px)}
+.card h2{display:flex;gap:8px;align-items:center}
+.pane{animation:rise .35s ease-out}
+@keyframes rise{from{transform:translateY(8px)}}
+label{display:block;font-size:11px;font-weight:700;color:var(--mut);margin:12px 0 5px;text-transform:uppercase;letter-spacing:.07em}
+input,textarea,select{width:100%;background:rgba(7,11,24,.7);color:var(--tx);border:1px solid var(--line);border-radius:11px;padding:10px 12px;font:inherit;transition:border-color .15s,box-shadow .15s}
+input:focus,textarea:focus,select:focus,button:focus-visible{outline:none;border-color:var(--ac);box-shadow:0 0 0 3px rgba(45,212,191,.22)}
+select{width:auto;padding:6px 10px}
 textarea{min-height:130px;resize:vertical}
-button{background:var(--ac);color:#08111f;border:0;border-radius:8px;padding:9px 14px;font:inherit;font-weight:600;cursor:pointer}
-button.ghost{background:transparent;color:var(--tx);border:1px solid var(--line);font-weight:500}
-button.sm{padding:4px 10px;font-size:13px}
-button.go2{background:var(--ok)}
-button:disabled{opacity:.5;cursor:wait}
+button{background:linear-gradient(135deg,var(--ac),#5eead4);color:#06222a;border:0;border-radius:11px;padding:10px 16px;font:700 14px var(--body);cursor:pointer;transition:transform .12s,box-shadow .15s,filter .15s}
+button:hover{transform:translateY(-1px);box-shadow:0 8px 22px rgba(45,212,191,.3)}
+button.ghost{background:rgba(255,255,255,.04);color:var(--tx);border:1px solid var(--line);font-weight:600}
+button.ghost:hover{background:rgba(255,255,255,.09);box-shadow:none}
+button.sm{padding:5px 11px;font-size:13px;border-radius:9px}
+button.go2{background:linear-gradient(135deg,#fbbf24,#fcd34d);color:#2a1d00}
+button.danger{color:var(--bad);border-color:rgba(251,113,133,.35)}
+button:disabled{opacity:.5;cursor:wait;transform:none}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
-.tile{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}
-.tile b{display:block;font-size:24px}.tile span{color:var(--mut);font-size:12px}
-@media(max-width:700px){.grid2{grid-template-columns:1fr}}
-.tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
-.tab{padding:7px 14px;border-radius:20px;border:1px solid var(--line);background:transparent;color:var(--mut);font-weight:500}
-.tab.on{background:var(--card2);color:var(--tx);border-color:var(--ac)}
-.chip{display:inline-block;padding:2px 9px;border-radius:12px;font-size:12px;margin:2px 4px 2px 0;border:1px solid var(--line);background:var(--card2)}
-.chip.h{border-color:var(--ok);color:var(--ok)}.chip.w{border-color:var(--warn);color:var(--warn)}.chip.m{color:var(--mut)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.two{display:grid;grid-template-columns:1.25fr 1fr;gap:16px}
+@media(max-width:760px){.grid2,.two{grid-template-columns:1fr}}
+.chip{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12px;margin:3px 5px 3px 0;border:1px solid var(--line);background:rgba(255,255,255,.04)}
+.chip.h{border-color:rgba(74,222,128,.5);color:var(--ok);background:rgba(74,222,128,.08)}.chip.w{border-color:rgba(251,191,36,.5);color:var(--warn);background:rgba(251,191,36,.08)}.chip.m{color:var(--mut)}
 .mut{color:var(--mut)}.small{font-size:13px}
-.note{background:#1a2233;border:1px solid #2c3a57;border-radius:8px;padding:10px 12px;font-size:13px;color:#b9c6e0;margin-bottom:6px}
+.note{background:rgba(96,165,250,.08);border:1px solid rgba(96,165,250,.28);border-radius:12px;padding:10px 13px;font-size:13px;color:#c3d4f5;margin:8px 0}
+.warnbox{background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.4);border-radius:12px;padding:10px 13px;font-size:13px;color:var(--warn);margin:8px 0}
 .err{color:var(--bad);font-size:13px;margin-top:8px}
-.bar{height:8px;border-radius:4px;background:var(--card2);overflow:hidden}
-.bar>i{display:block;height:100%;background:var(--ac)}
-.bar.g>i{background:var(--ok)}
-.opt{border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--card2);margin-top:10px}
+.banner{background:linear-gradient(90deg,rgba(251,191,36,.18),rgba(251,113,133,.12));border:1px solid rgba(251,191,36,.5);color:#ffe9a8;border-radius:14px;padding:11px 16px;margin-bottom:16px;font-size:14px}
+.bar{height:8px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden}
+.bar>i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--ac),#7ee8d8);animation:grow .8s ease-out}
+.bar.amber>i{background:linear-gradient(90deg,var(--ac2),#fde68a)}
+@keyframes grow{from{width:0}}
+.opt{border:1px solid var(--line);border-radius:14px;padding:13px;background:rgba(255,255,255,.035);margin-top:10px}
 .opt h4{margin:0 0 4px;font-size:14px}
-.tag{font-size:11px;padding:1px 8px;border-radius:10px;margin-right:6px;text-transform:uppercase;letter-spacing:.05em}
-.t-big{background:#1d3a66;color:#9cc4ff}.t-inc{background:#4a2530;color:#ff9aa6}.t-sm{background:#1f3d33;color:#8fe0b8}
+.tag{font-size:11px;font-weight:700;padding:2px 9px;border-radius:99px;margin-right:6px;text-transform:uppercase;letter-spacing:.05em;display:inline-block}
+.t-big{background:rgba(96,165,250,.18);color:var(--big)}.t-inc{background:rgba(251,113,133,.18);color:var(--inc)}.t-sm{background:rgba(52,211,153,.18);color:var(--sm)}
 ul{margin:4px 0 4px 18px;padding:0}
 details{margin-top:8px}summary{cursor:pointer;color:var(--ac)}
 .head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.step{display:flex;gap:10px;align-items:center;margin:14px 0 2px}
-.step b{width:24px;height:24px;border-radius:50%;background:var(--ac);color:#08111f;display:inline-flex;align-items:center;justify-content:center;font-size:13px}
-.step span{font-weight:600}
-.dep{border:1px dashed var(--ok);border-radius:10px;padding:12px;margin-top:14px}
-.ans{white-space:pre-wrap;margin-top:10px;background:var(--card2);border-radius:8px;padding:10px;font-size:14px}
-.prow{cursor:pointer;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
-.prow:hover{border-color:var(--ac)}
-.badge{font-size:12px;padding:2px 10px;border-radius:10px}
-.b-ok{background:#1f3d33;color:#8fe0b8}.b-no{background:#3a3020;color:var(--warn)}
-.skrow{display:grid;grid-template-columns:minmax(120px,1.2fr) minmax(100px,1.4fr) 56px 150px 64px 90px;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
-.skhead{color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid var(--line)}
+.step{display:flex;gap:10px;align-items:center;margin:16px 0 4px}
+.step b{width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,var(--ac),#60a5fa);color:#06222a;display:inline-flex;align-items:center;justify-content:center;font-size:13px}
+.step span{font-weight:700}
+.dep{border:1px dashed rgba(251,191,36,.55);border-radius:14px;padding:14px;margin-top:14px}
+.ans{white-space:pre-wrap;margin-top:10px;background:rgba(255,255,255,.04);border-radius:12px;padding:12px;font-size:14px}
+.prow{cursor:pointer;display:flex;justify-content:space-between;gap:14px;align-items:center;flex-wrap:wrap;transition:transform .15s,border-color .15s,box-shadow .15s}
+.prow:hover{border-color:var(--ac);transform:translateY(-2px);box-shadow:0 14px 34px rgba(0,0,0,.35)}
+.avatar{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font:700 16px var(--disp);color:#06121a;flex:none}
+.badge{font-size:12px;font-weight:600;padding:3px 11px;border-radius:99px}
+.b-ok{background:rgba(74,222,128,.15);color:var(--ok)}.b-no{background:rgba(251,191,36,.14);color:var(--warn)}
+.chk{display:flex;gap:8px;align-items:center;font-size:14px;margin:8px 0 0;text-transform:none;letter-spacing:0;color:var(--tx);font-weight:500}
+.chk input{width:auto}
+input[type=date]{width:auto;padding:5px 9px}
+/* analyser dashboard */
+.aggwrap{display:grid;grid-template-columns:minmax(290px,370px) 1fr;gap:18px;align-items:start}
+.side{position:sticky;top:78px;max-height:calc(100vh - 92px);overflow:auto;border-radius:18px}
+.side .card{margin-bottom:0}
+.main{min-width:0}
+@media(max-width:960px){.aggwrap{grid-template-columns:1fr}.side{position:static;max-height:none}}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-bottom:16px}
+.kpi{display:flex;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.22)}
+.kpi b{display:block;font:800 26px/1.1 var(--disp)}.kpi span{color:var(--mut);font-size:12.5px}
+.ringwrap{position:relative;width:76px;height:76px;flex:none}
+.ringwrap svg{width:100%;height:100%}
+.ringwrap em{position:absolute;inset:0;display:grid;place-items:center;font:700 15px var(--disp);font-style:normal}
+.ringp{animation:ringin .9s ease-out}
+@keyframes ringin{from{stroke-dashoffset:var(--c)}}
+.dm{display:grid;grid-template-columns:minmax(90px,150px) 1fr 46px;gap:10px;align-items:center;padding:5px 0;font-size:13px}
+.dm .two2{display:grid;gap:3px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mut);margin:0 0 8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.donutrow{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.donut{width:150px;height:150px;flex:none}
+.cl{display:grid;gap:5px;font-size:13px;flex:1;min-width:140px}
+.cl div{display:flex;gap:8px;align-items:center}.cl i{width:10px;height:10px;border-radius:3px;flex:none}.cl b{margin-left:auto;color:var(--mut);font-weight:500}
+.strip{display:flex;height:12px;border-radius:99px;overflow:hidden;margin:6px 0}
+.hmwrap{overflow-x:auto;padding-bottom:6px}
+.hm{display:grid;gap:3px;align-items:center;width:max-content}
+.hh{writing-mode:vertical-rl;transform:rotate(180deg);height:104px;font-size:11px;color:var(--mut);white-space:nowrap;justify-self:center}
+.hn{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:6px}
+.hc{height:22px;border-radius:6px;border:1px solid var(--line)}
+.d-hands-on{background:var(--ac);border-color:transparent}.d-working{background:var(--ac2);border-color:transparent}.d-mentioned{background:#5b6ca3;border-color:transparent}.d-inferred{background:#2c3764;border-color:transparent}
+.skrow{display:grid;grid-template-columns:minmax(120px,1.2fr) minmax(90px,1.2fr) 54px 140px 52px auto;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.skhead{color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.06em}
 @media(max-width:760px){.skrow{grid-template-columns:1fr 1fr}.skhead{display:none}}
-.pri{font-weight:700}
+.pri{font:700 16px var(--disp)}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
+.tg{border-top:1px solid var(--line);padding:7px 0}
+.tg summary{display:flex;gap:8px;align-items:center;color:var(--tx);font-weight:700;list-style:none}
+.tg summary::-webkit-details-marker{display:none}
+.tg summary input,.ts input{width:auto;flex:none}
+.ts{display:flex;gap:8px;align-items:flex-start;padding:4px 0 4px 20px;font-size:13px;text-transform:none;letter-spacing:0;color:var(--tx);margin:0;font-weight:400}
+.ts.on span.nm{text-decoration:line-through;opacity:.5}
+.ts .nm{flex:1}
+.tc{font-size:12px;color:var(--mut);font-weight:400;white-space:nowrap}
+.tx{background:transparent;border:0;color:var(--mut);padding:0 4px;font-size:12px;box-shadow:none;border-radius:6px}
+.tx:hover{color:var(--bad);background:rgba(251,113,133,.1);box-shadow:none;transform:none}
+.tmini{height:5px;margin:4px 0 2px 26px}
+/* bucket */
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.bk{display:flex;gap:12px;align-items:flex-start;border-left:4px solid var(--line)}
+.bk.k-big{border-left-color:var(--big)}.bk.k-incident{border-left-color:var(--inc)}.bk.k-small{border-left-color:var(--sm)}
+.bk.dup{border-top-color:rgba(251,191,36,.5);border-right-color:rgba(251,191,36,.5);border-bottom-color:rgba(251,191,36,.5)}
+.bk.over{box-shadow:0 0 0 2px var(--ac)}
+.bk input[type=checkbox]{width:18px;height:18px;accent-color:var(--ac);margin-top:3px}
+.bkbody{flex:1;min-width:0}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>Skills Dashboard</h1>
-  <p class="sub">Your personal skills-up tool, built from the experience of people in the roles you want.</p>
-
-  <div class="tabs" id="tabs">
-    <button class="tab on" data-t="add">New profile</button>
-    <button class="tab" data-t="profiles">Profiles <span id="cnt"></span></button>
-    <button class="tab" data-t="me">My skills</button>
-    <button class="tab" data-t="agg">Skills dashboard</button>
-    <button class="tab" data-t="data">Backup</button>
+  <div class="brand">
+    <div class="logo"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#06222a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.4"/><circle cx="18" cy="8" r="2.4"/><circle cx="12" cy="18" r="2.4"/><path d="M8 7l8 1M7 8l4 8M17 10l-4 6"/></svg></div>
+    <div><h1>Skills Analyser</h1><p class="sub">Learn from the people in the roles you want. Real experience in, practice projects and a skill checklist out.</p></div>
   </div>
 
-  <section id="v-add">
+  <nav class="nav" id="tabs"></nav>
+  <div id="banner" class="banner" hidden></div>
+
+  <section id="v-me" class="pane" hidden>
+    <div class="card">
+      <h2>My skills and work</h2>
+      <p class="mut small" style="margin-top:0">Tell Claude about your own work. It is saved and used every time you deproject a profile, so the projects fit your job and level: beginners get projects that grow from beginner to advanced, advanced people get production-grade ones.</p>
+      <div class="grid2">
+        <div><label for="me-job">My job / role</label><input id="me-job" placeholder="e.g. DevOps Engineer"></div>
+        <div><label for="me-level">My level</label><select id="me-level" style="width:100%"><option value="auto">Let Claude judge from what I write</option><option value="beginner">Beginner</option><option value="intermediate">Intermediate</option><option value="advanced">Advanced</option><option value="pro">Pro</option></select></div>
+      </div>
+      <label for="me-does">What I do day to day</label><textarea id="me-does" style="min-height:90px" placeholder="What you work on, on which systems, what you troubleshoot"></textarea>
+      <label for="me-knows">What I know (tools, cloud, languages)</label><textarea id="me-knows" style="min-height:90px" placeholder="e.g. AWS EC2, RDS, S3, Terraform, GitHub Actions. Weak: Kubernetes"></textarea>
+      <label for="me-goal">My goal</label><input id="me-goal" placeholder="e.g. GenAI platform / LLMOps role at an MNC">
+      <label for="me-about">Anything else Claude should know</label><textarea id="me-about" style="min-height:70px" placeholder="Time per day, budget, what you already built"></textarea>
+      <div class="row" style="margin-top:14px"><button id="me-save">Save my skills</button><span id="me-status" class="mut small"></span></div>
+    </div>
+  </section>
+
+  <section id="v-find" class="pane" hidden>
+    <div class="card">
+      <h2>Find profiles to learn from</h2>
+      <p class="mut small" style="margin-top:0">Tell Claude the domain or job title. Claude searches LinkedIn in the browser, sorts the people it finds, and you pick the ones to analyze and deproject.</p>
+      <div class="grid2">
+        <div><label for="f-title">Domain or job title</label><input id="f-title" placeholder="e.g. MLOps Engineer, SRE, DevSecOps"></div>
+        <div><label for="f-co">Company type</label><select id="f-co" style="width:100%"><option>Large tech / MNC</option><option>Well-set startups</option><option>Best companies in this domain (any type)</option><option>Any company</option></select></div>
+        <div><label for="f-exp">Their experience</label><select id="f-exp" style="width:100%"><option>Any</option><option>2 to 5 years</option><option>5 to 10 years</option><option>10+ years</option></select></div>
+        <div><label for="f-fol">Minimum followers (when shown on the profile)</label><select id="f-fol" style="width:100%"><option>Any</option><option>500+</option><option>1,000+</option><option>5,000+</option></select></div>
+        <div><label for="f-n">How many profiles</label><select id="f-n" style="width:100%"><option>10</option><option>15</option><option>20</option></select></div>
+      </div>
+      <label class="chk"><input type="checkbox" id="f-thin" checked> Reject profiles that show only job titles and no description of what they did</label>
+      <label class="chk"><input type="checkbox" id="f-old" checked> Reject people whose older roles do not match this domain or title</label>
+      <div class="row" style="margin-top:14px"><button id="f-go">Find and sort profiles</button><span id="f-status" class="mut small"></span></div>
+    </div>
+    <div class="card" id="f-live" hidden><h3 id="f-live-t" style="margin-top:0"></h3><ul id="f-live-l"></ul></div>
+    <div class="card" id="f-res" hidden>
+      <h2>Pick the profiles</h2>
+      <p class="mut small" style="margin-top:0">Sorted best match first. Tick the ones you want. Reading many profiles in a row can trigger LinkedIn limits, so start with a few.</p>
+      <div id="f-list"></div>
+      <div class="row" style="margin-top:14px"><button id="f-pick" class="go2">Analyze selected</button><span id="f-pstatus" class="mut small"></span></div>
+    </div>
+  </section>
+
+  <section id="v-add" class="pane" hidden>
     <div class="card">
       <div class="step" style="margin-top:0"><b>1</b><span>Company and job role</span></div>
       <div class="grid2">
-        <div><label>Label: company name and job role</label><input id="label" placeholder="e.g. Acme Corp, Senior MLOps Engineer"></div>
-        <div><label>Person name (optional, read from the profile if empty)</label><input id="person" placeholder="e.g. Asha Verma"></div>
-        <div><label>LinkedIn profile link</label><input id="link" placeholder="https://www.linkedin.com/in/..."></div>
+        <div><label for="label">Label: company name and job role</label><input id="label" placeholder="e.g. Acme Corp, Senior MLOps Engineer"></div>
+        <div><label for="person">Person name (optional, read from the profile if empty)</label><input id="person" placeholder="e.g. Asha Verma"></div>
+        <div><label for="link">LinkedIn profile link</label><input id="link" placeholder="https://www.linkedin.com/in/..."></div>
       </div>
-
       <div class="step"><b>2</b><span>Get their experience</span></div>
-      <div class="note">Open the person's LinkedIn profile yourself, copy their Experience section (what they wrote about their roles) and paste it in the box below. Only professional information is kept, and everything stays in your own browser.</div>
-
-      <label>Ask Claude or give instructions (paste experience text here too)</label>
+      <div class="note">Fill the label and link, click the button, then Claude opens LinkedIn and that profile in the browser, reads the experience section, and the profile appears under Shortlisted profiles. Or paste the experience text yourself in the box below.</div>
+      <div class="row"><button id="ask">Open on LinkedIn and scrape</button><span id="askstatus" class="mut small"></span></div>
+      <label for="text">Ask Claude or give instructions (paste experience text here too)</label>
       <textarea id="text" placeholder="Paste the experience here, or write an instruction, e.g. 'focus on monitoring and troubleshooting, ignore sales roles'"></textarea>
-
       <div class="step"><b>3</b><span>Analyze</span></div>
       <div class="row"><button id="go">Analyze experience</button><span id="status" class="mut small"></span></div>
       <div id="err" class="err"></div>
     </div>
   </section>
 
-  <section id="v-profiles" hidden><div id="plist"></div></section>
+  <section id="v-profiles" class="pane" hidden><div id="plist"></div></section>
 
-  <section id="v-me" hidden>
+  <section id="v-bucket" class="pane" hidden>
     <div class="card">
-      <h2>My skills and work</h2>
-      <p class="mut small" style="margin-top:0">Tell Claude about your own work. It is saved and used every time you deproject a profile, so the projects fit your job and level: beginners get projects that grow from beginner to advanced, advanced people get production-grade ones.</p>
-      <div class="grid2">
-        <div><label>My job / role</label><input id="me-job" placeholder="e.g. DevOps Engineer"></div>
-        <div><label>My level</label><select id="me-level" style="width:100%"><option value="auto">Let Claude judge from what I write</option><option value="beginner">Beginner</option><option value="intermediate">Intermediate</option><option value="advanced">Advanced</option><option value="pro">Pro</option></select></div>
+      <div class="head"><div><h2 style="margin:0">Project bucket</h2><p class="mut small" style="margin:4px 0 0">Pick a project type, then sort. Set a start date and a reminder, and tick projects off when finished.</p></div><div id="b-prog" style="min-width:200px"></div></div>
+      <div class="row" style="margin-top:14px;justify-content:space-between"><div class="seg" id="b-seg"></div><div class="row"><span class="mut small">Sort</span><select id="b-sort"><option value="order">My order</option><option value="start">Start date</option><option value="short">Shortest first</option><option value="long">Longest first</option><option value="open">Not done first</option></select></div></div>
+    </div>
+    <div id="blist"></div>
+  </section>
+
+  <section id="v-agg" class="pane" hidden>
+   <div class="aggwrap">
+    <aside class="side"><div class="card">
+      <h2>Skill checklist</h2>
+      <p class="mut small" style="margin:0 0 10px">Main skills found across your analysed profiles, each split into specific things to learn. Tick the parts you have learned. A main skill gets ticked when all its parts are. Delete anything that does not fit.</p>
+      <div class="row"><button id="tree-go" class="sm">Build from profiles</button><span id="tree-st" class="mut small"></span></div>
+      <div id="tree-sum" class="small" style="margin:10px 0"></div>
+      <div id="tree"></div>
+      <div id="tree-del"></div>
+    </div></aside>
+    <div class="main">
+      <div class="kpis" id="kpis"></div>
+      <div class="two"><div class="card" id="c-demand"></div><div class="card" id="c-cat"></div></div>
+      <div class="card" id="c-heat"></div>
+      <div class="two">
+        <div class="card"><h2>Learn next</h2><p class="mut small" style="margin-top:0">In demand across profiles and you are not there yet.</p><div id="next"></div></div>
+        <div class="card"><h2>Advice from the analysis</h2><p class="mut small" style="margin-top:0">Claude reads the demand across all profiles and your scores, then tells you what to do next.</p><div class="row"><button id="advise">Analyze my skills and advise</button><span id="advstatus" class="mut small"></span></div><div id="advout" class="ans" hidden></div></div>
       </div>
-      <label>What I do day to day</label><textarea id="me-does" style="min-height:90px" placeholder="What you work on, on which systems, what you troubleshoot"></textarea>
-      <label>What I know (tools, cloud, languages)</label><textarea id="me-knows" style="min-height:90px" placeholder="e.g. AWS EC2, RDS, S3, Terraform, GitHub Actions. Weak: Kubernetes"></textarea>
-      <label>My goal</label><input id="me-goal" placeholder="e.g. GenAI platform / LLMOps role at an MNC">
-      <label>Anything else Claude should know</label><textarea id="me-about" style="min-height:70px" placeholder="Time per day, budget, what you already built"></textarea>
-      <div class="row" style="margin-top:12px"><button id="me-save">Save my skills</button><span id="me-status" class="mut small"></span></div>
+      <div class="card">
+        <h2>Skills across profiles</h2>
+        <p class="mut small" style="margin-top:0">Demand = share of profiles that use the skill (● = at least one person uses it hands-on). Your level: 0 not started, 1 heard of it, 2 learning, 3 with help, 4 alone, 5 can teach. Priority = demand × how far you are from 5. Delete skills that do not belong.</p>
+        <div class="skrow skhead"><div>Skill</div><div>Demand</div><div>Profiles</div><div>Your level</div><div>Priority</div><div></div></div>
+        <div id="agg"></div>
+        <div id="skill-del"></div>
+      </div>
     </div>
+   </div>
   </section>
 
-  <section id="v-agg" hidden>
-    <div class="tiles" id="tiles"></div>
+  <section id="v-reads" class="pane" hidden>
     <div class="card">
-      <h2>Learn next</h2>
-      <p class="mut small" style="margin-top:0">Highest priority = in demand across profiles and you are not there yet.</p>
-      <div id="next"></div>
+      <h2 style="margin:0">Daily reads</h2>
+      <p class="mut small" style="margin:4px 0 0">Architecture write-ups, workflows and official guides from big companies. They are ordered by the skills you still need to learn, using your Skills analyser dashboard.</p>
+      <div class="row" style="margin-top:14px">
+        <label class="chk" style="margin:0">Links per day <select id="r-n"><option>3</option><option>5</option><option>8</option><option>10</option></select></label>
+        <label class="chk" style="margin:0"><input type="checkbox" id="r-wk"> Skip weekends</label>
+        <button id="r-more" class="ghost sm">Ask Claude for more links</button><span id="r-st" class="mut small"></span>
+      </div>
+      <div id="r-sum" class="small mut" style="margin-top:10px"></div>
     </div>
-    <div class="card">
-      <h2>Advice from the analysis</h2>
-      <p class="mut small" style="margin-top:0">Claude reads the demand across all profiles and your scores, then tells you what is most requested, what is discussed more, and what to do next.</p>
-      <div class="row"><button id="advise">Analyze my skills and advise</button><span id="advstatus" class="mut small"></span></div>
-      <div id="advout" class="ans" hidden></div>
-    </div>
-    <div class="card">
-      <h2>Skills across profiles</h2>
-      <p class="mut small" style="margin-top:0">Demand = share of profiles that use the skill (● = at least one person uses it hands-on). Set your own level: 0 not started, 1 heard of it, 2 learning, 3 can do with help, 4 can do alone, 5 can teach. Priority = demand × how far you are from 5.</p>
-      <div class="skrow skhead"><div>Skill</div><div>Demand</div><div>Profiles</div><div>Your level</div><div>Priority</div><div></div></div>
-      <div id="agg"></div>
-    </div>
+    <div id="r-today"></div><div id="r-next"></div><div id="r-done"></div>
   </section>
 
-  <section id="v-data" hidden>
+  <section id="v-jobs" class="pane" hidden>
+    <div class="card">
+      <h2 style="margin:0">My job profile</h2>
+      <p class="mut small" style="margin:4px 0 0">Used to sort jobs and to write a resume for each role. It stays in this private page and your browser. It goes to Claude only when you craft a resume.</p>
+      <div class="grid2">
+        <div><label for="j-name">Full name</label><input id="j-name" autocomplete="off"></div>
+        <div><label for="j-phone">Phone</label><input id="j-phone" autocomplete="off"></div>
+        <div><label for="j-email">Email</label><input id="j-email" autocomplete="off"></div>
+        <div><label for="j-loc">Location, or where to look nearby</label><input id="j-loc" placeholder="e.g. Bengaluru, India"></div>
+        <div><label for="j-roles">Roles to look for</label><input id="j-roles" placeholder="e.g. DevOps Engineer, MLOps Engineer, SRE"></div>
+        <div><label for="j-mode">Work mode</label><select id="j-mode" style="width:100%"><option>Any</option><option>Remote</option><option>Hybrid</option><option>On-site</option></select></div>
+      </div>
+      <div class="row" style="margin-top:14px"><button id="j-save" class="ghost">Save job profile</button><button id="j-find">Find and sort jobs</button><span id="j-st" class="mut small"></span></div>
+      <div class="note">Find and sort queues a request. Claude checks about once an hour, then searches LinkedIn jobs and scores each one against My skills. Applying stays in your hands. This page never submits an application. If you want help applying, tell Claude which job. It will fill the form with you and ask before the final submit.</div>
+    </div>
+    <div class="card" id="j-live" hidden><h3 id="j-live-t" style="margin-top:0"></h3><ul id="j-live-l"></ul></div>
+    <div class="row" style="margin-bottom:14px" id="j-seg"></div>
+    <div id="jlist"></div>
+  </section>
+
+  <section id="v-data" class="pane" hidden>
     <div class="card">
       <h2>Backup</h2>
-      <p class="mut small" style="margin-top:0">Everything here is saved in this browser only and is not shared with anyone. Copy the data to keep a backup.</p>
-      <div class="row"><button id="copy" class="ghost">Copy all data</button><span id="copied" class="mut small"></span></div>
-      <label>Restore: paste data JSON</label>
+      <p class="mut small" style="margin-top:0">Your profiles, stars, project bucket, projects, checklist ticks and skill scores. Download a file to your computer, or copy it to the clipboard.</p>
+      <div class="row"><button id="dl">Download backup file</button><button id="copy" class="ghost">Copy to clipboard</button><span id="copied" class="mut small"></span></div>
+      <h3>Restore</h3>
+      <div class="row"><label class="chk" style="margin:0">Upload a backup file <input type="file" id="up" accept=".json,application/json" style="width:auto"></label></div>
+      <label for="imp">Or paste backup text</label>
       <textarea id="imp" style="min-height:90px"></textarea>
-      <div class="row" style="margin-top:8px"><button id="restore" class="ghost">Restore</button></div>
+      <div class="row" style="margin-top:8px"><button id="restore" class="ghost">Restore from pasted text</button></div>
     </div>
   </section>
 </div>
@@ -152,9 +304,12 @@ details{margin-top:8px}summary{cursor:pointer;color:var(--ac)}
 <script>
 const SEED = [];
 const LS = 'profmap.v1';
-let local = {added: [], removed: [], proj: {}, lv: {}, depth: {}};
+let local = {added: [], removed: [], proj: {}, lv: {}, depth: {}, star: {}, bucket: [], pf: 'all', tick: {}, tree: null, hide: {}, tdel: {}, bf: 'all', bs: 'order', rs: {perDay: 5, weekdays: true}, readDone: {}, jp: {}, jobSt: {}, jobHide: {}, resumes: {}, jf: 'all'};
 try { const r = localStorage.getItem(LS); if (r) local = Object.assign(local, JSON.parse(r)); } catch (e) {}
-function save(){ try { localStorage.setItem(LS, JSON.stringify(local)); } catch (e) {} }
+['star', 'tick', 'hide', 'tdel', 'proj', 'lv', 'depth', 'readDone', 'jp', 'jobSt', 'jobHide', 'resumes'].forEach(k => { local[k] = local[k] || {}; });
+local.rs = Object.assign({perDay: 5, weekdays: true}, local.rs || {}); local.jf = local.jf || 'all';
+local.bucket = local.bucket || []; local.pf = local.pf || 'all'; local.bf = local.bf || 'all'; local.bs = local.bs || 'order';
+function save(){ try { localStorage.setItem(LS, JSON.stringify(local)); } catch (e) {} try { queueSync(); renderBanner(); } catch (e) {} }
 let remote = [];
 function all(){ return SEED.concat(remote).filter(p => !local.removed.includes(p.id)).concat(local.added); }
 function projOf(p){ return (p.projects && (p.projects.big || p.projects.incident || (p.projects.small || []).length)) ? p.projects : (local.proj[p.id] || null); }
@@ -167,15 +322,46 @@ function el(tag, props, ...kids){
   for (const c of kids.flat()){ if (c == null) continue; e.append(c.nodeType ? c : document.createTextNode(String(c))); }
   return e;
 }
+function svg(tag, attrs, ...kids){
+  const e = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const k in (attrs || {})) e.setAttribute(k, attrs[k]);
+  kids.forEach(c => c && e.append(c));
+  return e;
+}
+
+/* ---------- navigation ---------- */
+const ICONS = {
+  me: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>',
+  find: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',
+  add: '<path d="M12 5v14M5 12h14"/>',
+  profiles: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.6a3.5 3.5 0 010 6.8M18 14.3c2.2.7 3.5 2.6 3.5 5.7"/>',
+  bucket: '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
+  agg: '<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>',
+  reads: '<path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2z"/><path d="M4 19V5"/>',
+  jobs: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 012-2h2a2 2 0 012 2v2"/>',
+  data: '<path d="M12 3v12M7 10l5 5 5-5M4 20h16"/>'
+};
+const TABS = [['me', 'My skills', 'used to craft projects'], ['find', 'Find profiles', ''], ['add', 'Add profile', ''], ['profiles', 'Shortlisted profiles', ''], ['bucket', 'Project bucket', ''], ['agg', 'Skills analyser dashboard', ''], ['reads', 'Daily reads', ''], ['jobs', 'Jobs', ''], ['data', 'Backup', '']];
+TABS.forEach(([id, label, sub]) => {
+  const b = el('button', {class:'tab', 'data-t':id});
+  const ic = svg('svg', {viewBox:'0 0 24 24'}); ic.innerHTML = ICONS[id]; b.append(ic, el('span', {text:label}));
+  if (sub) b.append(el('small', {text:sub}));
+  if (id === 'profiles') b.append(el('span', {class:'n', id:'cnt'}));
+  if (id === 'bucket') b.append(el('span', {class:'n', id:'bcnt'}));
+  $('tabs').append(b);
+});
 function show(t){
-  document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.t === t));
-  ['add','profiles','me','agg','data'].forEach(x => $('v-' + x).hidden = x !== t);
+  document.querySelectorAll('#tabs .tab').forEach(b => b.classList.toggle('on', b.dataset.t === t));
+  TABS.forEach(([id]) => { $('v-' + id).hidden = id !== t; });
+  if (t === 'bucket') renderBucket();
+  if (t === 'reads') renderReads();
+  if (t === 'jobs'){ fillJobForm(); renderJobs(); }
   if (t === 'profiles') renderProfiles();
   if (t === 'agg') renderDash();
 }
 $('tabs').addEventListener('click', e => { const b = e.target.closest('.tab'); if (b){ if (b.dataset.t === 'profiles') openId = null; show(b.dataset.t); } });
 
-// Model: Opus 5.5, medium effort
+/* ---------- Claude ---------- */
 const MODEL = {model:'claude-opus-5-5', effort:'medium'};
 async function askRaw(prompt, st, onText){
   const sample = await claude.use('sample');
@@ -187,8 +373,7 @@ async function askJSON(prompt, st){
   const m = String(r.text).match(/\{[\s\S]*\}/); if (!m) throw new Error('No data came back, try again.');
   return JSON.parse(m[0]);
 }
-
-const LEARNER = 'The learner is a DevOps engineer, strong in CI/CD and DevOps tooling, main cloud AWS, weak in Kubernetes, targeting MNC DevSecMLOps / LLMOps / AI infrastructure roles. ';
+const LEARNER = 'The learner has not described their background yet. Judge a moderate level and fit projects to the target roles in the profiles. ';
 const RULES = 'Use only professional information. Never output contact details, addresses, age, family or other personal data. Do not invent tools not present in the text; if only implied, set depth to "inferred". ';
 const ANALYZE = `You analyze the work experience of a person in a job role (pasted text) and extract what they do. The user may also include an instruction; follow it. ` + RULES + `
 Keep the person's own wording and numbers in tasks.
@@ -206,7 +391,33 @@ Return ONLY JSON:
  "small":[{"title":"","outcome":"","level":"beginner|intermediate|advanced|pro","covers":["skill names"],"hours":0}]}
 Also add a "level" field (beginner|intermediate|advanced|pro) to big and incident. Fit every project to the learner's background and level given above.
 Give 4 to 7 small projects of 2 to 6 hours each.`;
+function learner(){
+  const m = local.me;
+  if (!m || !(m.job || m.does || m.knows || m.about)) return LEARNER + 'Judge the learner level from this background and keep projects moderate. ';
+  const lv = m.level || 'auto';
+  const rule = lv === 'beginner' ? 'The learner is a BEGINNER: order the small projects from beginner to advanced, and grow the big project phase by phase from simple foundations. '
+    : lv === 'intermediate' ? 'The learner is INTERMEDIATE: start at intermediate level and finish at advanced. '
+    : (lv === 'advanced' || lv === 'pro') ? 'The learner is ADVANCED or PRO: skip basics and make projects advanced or production-grade (scale, security, cost, reliability, SLOs, failure handling). '
+    : 'Judge the learner level from the background: if they look like a beginner order projects from beginner to advanced, if advanced make them pro-level. ';
+  return 'Learner background, written by the learner. Job: ' + (m.job || '-') + '. What they do: ' + (m.does || '-') + '. What they know: ' + (m.knows || '-') + '. Goal: ' + (m.goal || '-') + '. Extra: ' + (m.about || '-') + '. Self-rated level: ' + lv + '. ' + rule + 'Build on what they already know and spend project time on the gaps. ';
+}
 
+/* ---------- add profile ---------- */
+$('ask').addEventListener('click', async () => {
+  const l = $('link').value.trim(), lab = $('label').value.trim();
+  if (!l && !lab){ $('err').textContent = 'Fill the label (company and role) or the link first.'; return; }
+  $('err').textContent = '';
+  let saved = false;
+  try {
+    const db = await claude.use('db');
+    if (db) { await db.collection('requests').doc('r' + Date.now()).set({person: $('person').value.trim(), label: lab, link: l.startsWith('https://') ? l : '', status: 'pending', at: Date.now()}); saved = true; }
+  } catch (e) {}
+  try {
+    const c = await claude.use('comments');
+    if (c) { $('askstatus').textContent = (saved ? 'Request saved. ' : '') + 'Queued. Claude checks about once an hour and the progress shows here. No comment needed.'; return; }
+  } catch (e) {}
+  $('askstatus').textContent = 'Could not reach Claude from here. Tell Claude in the chat: scrape ' + (lab || l);
+});
 function normalize(o){
   o = o || {};
   return {
@@ -219,7 +430,6 @@ function normalize(o){
     raw: '', link: '', projects: null
   };
 }
-
 $('go').addEventListener('click', async () => {
   const text = $('text').value.trim(), lab = $('label').value.trim();
   $('err').textContent = '';
@@ -241,39 +451,56 @@ $('go').addEventListener('click', async () => {
   } finally { $('go').disabled = false; }
 });
 
-// Rendering helpers
+/* ---------- shared helpers ---------- */
 function depthClass(d){ return d === 'hands-on' ? 'h' : d === 'working' ? 'w' : 'm'; }
 function list(items){ return el('ul', null, (items || []).map(i => el('li', {text: typeof i === 'string' ? i : JSON.stringify(i)}))); }
 function chips(a){ return (a || []).map(x => el('span', {class:'chip', text:x})); }
+const PAL = ['#2dd4bf', '#fbbf24', '#fb7185', '#60a5fa', '#a78bfa', '#34d399', '#fb923c', '#f472b6', '#94a3b8'];
+function hue(s){ let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return PAL[h % PAL.length]; }
+function initials(s){ return String(s || '?').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join(''); }
+function sureBtn(label, onDo, cls, title){
+  const b = el('button', {class: cls || 'ghost sm danger', text: label, title: title || 'Delete'});
+  let t;
+  b.addEventListener('click', e => {
+    e.stopPropagation();
+    if (!b.dataset.sure){ b.dataset.sure = 1; b.textContent = 'Sure?'; t = setTimeout(() => { delete b.dataset.sure; b.textContent = label; }, 2500); return; }
+    clearTimeout(t); onDo();
+  });
+  return b;
+}
 
-function projectsBlock(pr){
+/* ---------- projects ---------- */
+function projectsBlock(pr, p){
   const box = el('div');
   if (pr.big){
     box.append(el('div', {class:'opt'},
-      el('h4', null, el('span', {class:'tag t-big', text:'Option A'}), 'One big project: ' + (pr.big.title || '')),
+      el('h4', null, el('span', {class:'tag t-big', text:'Big project'}), pr.big.title || ''),
       el('div', {class:'small', text: pr.big.goal || ''}),
       pr.big.stack ? el('div', null, chips(pr.big.stack)) : null,
       el('h3', {text:'Phases'}), list(pr.big.phases),
       el('div', {class:'small mut', text:'Covers: ' + (pr.big.covers || []).join(', ')}),
-      el('div', {class:'small'}, 'Show: ' + (pr.big.deliverable || '') + (pr.big.level ? ' · ' + pr.big.level : '') + (pr.big.hours ? ' · about ' + pr.big.hours + ' h' : ''))));
+      el('div', {class:'small'}, 'Show: ' + (pr.big.deliverable || '') + (pr.big.level ? ' · ' + pr.big.level : '') + (pr.big.hours ? ' · about ' + pr.big.hours + ' h' : '')),
+      bucketBtn(p, 'big', pr.big)));
   }
   if (pr.incident){
     const i = pr.incident;
     box.append(el('div', {class:'opt'},
-      el('h4', null, el('span', {class:'tag t-inc', text:'Option B'}), 'Troubleshooting project: ' + (i.title || '')),
+      el('h4', null, el('span', {class:'tag t-inc', text:'Troubleshooting'}), i.title || ''),
       el('div', {class:'small', text: i.scenario || ''}),
       el('h3', {text:'Break it'}), list(i.break_it),
       el('h3', {text:'Diagnose'}), list(i.diagnose),
       el('h3', {text:'Fix and prevent'}), list(i.fix_and_prevent),
       el('div', {class:'small mut', text:'Covers: ' + (i.covers || []).join(', ')}),
-      el('div', {class:'small'}, 'Show: ' + (i.deliverable || '') + (i.hours ? ' · about ' + i.hours + ' h' : ''))));
+      el('div', {class:'small'}, 'Show: ' + (i.deliverable || '') + (i.hours ? ' · about ' + i.hours + ' h' : '')),
+      bucketBtn(p, 'incident', i)));
   }
   if ((pr.small || []).length){
-    const o = el('div', {class:'opt'}, el('h4', null, el('span', {class:'tag t-sm', text:'Option C'}), 'Several small projects'));
-    pr.small.forEach(s => o.append(el('div', {style:'margin-top:8px'},
+    const o = el('div', {class:'opt'}, el('h4', null, el('span', {class:'tag t-sm', text:'Small projects'}), 'Several small projects'));
+    pr.small.forEach(s => o.append(el('div', {style:'margin-top:10px;padding-top:8px;border-top:1px solid var(--line)'},
       el('strong', {text: s.title || ''}), s.hours ? el('span', {class:'mut small', text:'  · ' + s.hours + ' h'}) : null, s.level ? el('span', {class:'chip', style:'margin-left:8px', text:s.level}) : null,
       el('div', {class:'small', text: s.outcome || ''}),
-      el('div', {class:'small mut', text:'Covers: ' + (s.covers || []).join(', ')}))));
+      el('div', {class:'small mut', text:'Covers: ' + (s.covers || []).join(', ')}),
+      bucketBtn(p, 'small', s))));
     box.append(o);
   }
   return box;
@@ -305,20 +532,53 @@ function deprojectZone(p){
   btn.addEventListener('click', run);
   if (pr){
     zone.className = '';
-    zone.append(el('h3', {text:'Projects to get this knowledge'}), projectsBlock(pr), el('div', {style:'margin-top:10px'}, btn, st));
+    zone.append(el('h3', {text:'Projects to get this knowledge'}), projectsBlock(pr, p), el('div', {style:'margin-top:12px'}, btn, st));
     btn.className = 'ghost';
   } else {
-    zone.append(el('div', {class:'small mut', style:'margin-bottom:8px', text:'Step 3: get one big project, a troubleshooting project, or several small projects for this experience. Then open Skills dashboard to go deeper on each skill.'}), btn, st);
+    zone.append(el('div', {class:'small mut', style:'margin-bottom:10px', text:'Get one big project, a troubleshooting project, or several small projects for this experience. Then open the Skills analyser dashboard to go deeper on each skill.'}), btn, st);
   }
   return zone;
 }
 
+/* ---------- overlap between profiles' projects ---------- */
+var OV = {byKey: {}, byProfile: {}};
+const PSTOP = new Set('a an the and or of for to in on with using use build building project projects end from into your my via by at as is are be set up setup create deploy deployment'.split(' '));
+function ptoks(d){ const s = new Set(); (String(d.title || '') + ' ' + (d.covers || []).join(' ')).toLowerCase().split(/[^a-z0-9+#]+/).forEach(w => { if (w.length > 1 && !PSTOP.has(w)) s.add(w); }); return s; }
+function jac(x, y){ let n = 0; x.forEach(w => { if (y.has(w)) n++; }); const u = x.size + y.size - n; return u ? n / u : 0; }
+function bucketKey(p, kind, d){ return p.id + '|' + kind + '|' + (d.title || ''); }
+function overlaps(){
+  const items = [];
+  all().forEach(p => { const pr = projOf(p); if (!pr) return;
+    if (pr.big) items.push({p, kind:'big', d:pr.big}); if (pr.incident) items.push({p, kind:'incident', d:pr.incident});
+    (pr.small || []).forEach(s => items.push({p, kind:'small', d:s})); });
+  items.forEach(it => { it.t = ptoks(it.d); });
+  const res = {byKey: {}, byProfile: {}}, who = p => p.person || p.name;
+  for (let j = 0; j < items.length; j++) for (let i = 0; i < j; i++){
+    const A = items[i], B = items[j];
+    if (A.p.id === B.p.id || A.kind !== B.kind || jac(A.t, B.t) < 0.5) continue;
+    const kb = bucketKey(B.p, B.kind, B.d);
+    if (!res.byKey[kb]) res.byKey[kb] = {person: who(A.p), title: A.d.title || ''};
+    (res.byProfile[B.p.id] = res.byProfile[B.p.id] || []).push({person: who(A.p)});
+    (res.byProfile[A.p.id] = res.byProfile[A.p.id] || []).push({person: who(B.p)});
+  }
+  return res;
+}
+function ovChip(p){ const o = OV.byProfile[p.id]; if (!o || !o.length) return null; return el('div', {class:'small', style:'color:var(--warn);margin-top:4px', text:'Similar projects to ' + [...new Set(o.map(x => x.person))].join(', ')}); }
+
+/* ---------- profiles ---------- */
+function starBtn(id){
+  const b = el('button', {class:'ghost sm', title:'Star to shortlist', style:'font-size:16px;line-height:1'});
+  const paint = () => { b.textContent = local.star[id] ? '★' : '☆'; b.style.color = local.star[id] ? 'var(--ac2)' : ''; };
+  paint();
+  b.addEventListener('click', e => { e.stopPropagation(); if (local.star[id]) delete local.star[id]; else local.star[id] = 1; save(); paint(); if (openId === null && local.pf === 'star') renderProfiles(); });
+  return b;
+}
 function profileDetail(p){
+  OV = overlaps();
+  const ovn = OV.byProfile[p.id] || [];
   const back = el('button', {class:'ghost sm', text:'← All profiles'});
   back.addEventListener('click', () => { openId = null; renderProfiles(); });
-  const del = el('button', {class:'ghost sm', text:'Delete'});
-  del.addEventListener('click', () => {
-    if (!del.dataset.sure){ del.dataset.sure = 1; del.textContent = 'Tap again to delete'; return; }
+  const del = sureBtn('Delete profile', () => {
     if (!local.added.some(s => s.id === p.id)) local.removed.push(p.id); else local.added = local.added.filter(x => x.id !== p.id);
     save(); refreshCount(); openId = null; renderProfiles();
   });
@@ -329,46 +589,152 @@ function profileDetail(p){
     sk.append(el('div', {class:'small mut', style:'margin-top:8px', text:c}));
     sk.append(el('div', null, bycat[c].map(s => el('span', {class:'chip ' + depthClass(s.depth), title:s.evidence || '', text:s.name + ' · ' + s.depth}))));
   });
-  return el('div', null, el('div', {class:'row', style:'margin-bottom:10px;justify-content:space-between'}, back, del),
+  return el('div', null, el('div', {class:'row', style:'margin-bottom:12px;justify-content:space-between'}, back, del),
     el('div', {class:'card'},
-      el('div', {class:'head'}, el('div', null, el('h2', {text:p.person || p.name}), p.person ? el('div', {class:'small', text:p.name}) : null,
+      el('div', {class:'head'}, el('div', {class:'row', style:'flex-wrap:nowrap;align-items:flex-start'},
+        el('div', {class:'avatar', style:'background:' + hue(p.person || p.name), text:initials(p.person || p.name)}),
+        el('div', null, el('div', {class:'row'}, el('h2', {style:'margin:0', text:p.person || p.name}), starBtn(p.id)), p.person ? el('div', {class:'small', text:p.name}) : null,
         el('div', {class:'mut small', text:[p.role, p.company, p.level !== 'unknown' ? p.level : ''].filter(Boolean).join(' · ')}),
-        p.link ? el('a', {href:p.link, target:'_blank', rel:'noopener', class:'small', style:'color:var(--ac)', text:'Open profile'}) : null)),
+        p.link ? el('a', {href:p.link, target:'_blank', rel:'noopener', class:'small', style:'color:var(--ac)', text:'Open profile'}) : null))),
       el('p', {class:'small', text:p.summary}),
+      ovn.length ? el('div', {class:'warnbox', text:'Heads up: projects from this profile are similar to projects from ' + [...new Set(ovn.map(o => o.person))].join(', ') + '. Both profiles lead to the same kind of project. Either delete one of the profiles, or tap Deproject again here to get a different project. Where this profile is the later one, the repeated projects are tagged "less worth doing" below.'}) : null,
       el('h3', {text:'Experience: each role and what they do'}), expBlock(p),
       el('h3', {text:'Tools and technologies'}), sk,
       el('details', null, el('summary', {text:'Overall responsibilities'}), list(p.responsibilities)),
       p.raw ? el('details', null, el('summary', {text:'Original text'}), el('pre', {class:'small', style:'white-space:pre-wrap;color:var(--mut)', text:p.raw})) : null,
       deprojectZone(p)));
 }
-
 function renderProfiles(){
-  const a = all(), box = $('plist'); box.textContent = '';
-  if (!a.length){ box.append(el('div', {class:'card mut', text:'No profiles yet. Start in the New profile tab.'})); return; }
-  const cur = openId && a.find(p => p.id === openId);
+  OV = overlaps();
+  const a0 = all(), box = $('plist'); box.textContent = '';
+  if (!a0.length){ box.append(el('div', {class:'card mut', text:'No profiles yet. Use Find profiles or Add profile.'})); return; }
+  const cur = openId && a0.find(p => p.id === openId);
   if (cur){ box.append(profileDetail(cur)); return; }
+  const nStar = a0.filter(p => local.star[p.id]).length;
+  const bar = el('div', {class:'row', style:'margin-bottom:14px'});
+  [['all', 'All (' + a0.length + ')'], ['star', '★ Starred (' + nStar + ')']].forEach(([k, t]) => {
+    const b = el('button', {class:'tab sm2' + (local.pf === k ? ' on' : ''), text:t});
+    b.addEventListener('click', () => { local.pf = k; save(); renderProfiles(); });
+    bar.append(b);
+  });
+  box.append(bar);
+  const a = local.pf === 'star' ? a0.filter(p => local.star[p.id]) : a0;
+  if (!a.length) box.append(el('div', {class:'card mut', text:'No starred profiles yet. Tap the star on a profile to shortlist it.'}));
   a.forEach(p => {
     const done = !!projOf(p);
     const top = (p.skills || []).filter(s => s.depth === 'hands-on').slice(0, 5);
     const row = el('div', {class:'card prow', role:'button', tabindex:'0'},
-      el('div', null, el('h2', {style:'margin:0', text:p.person || p.name}),
-        p.person ? el('div', {class:'small', text:p.name}) : null,
-        el('div', {class:'mut small', text:[p.role, p.company].filter(Boolean).join(' · ') + ' · ' + (p.skills || []).length + ' skills'}),
-        el('div', null, top.map(s => el('span', {class:'chip h', text:s.name})))),
-      el('span', {class:'badge ' + (done ? 'b-ok' : 'b-no'), text: done ? 'Deprojected' : 'Not deprojected yet'}));
+      el('div', {class:'row', style:'flex-wrap:nowrap;align-items:flex-start;min-width:0'},
+        el('div', {class:'avatar', style:'background:' + hue(p.person || p.name), text:initials(p.person || p.name)}),
+        el('div', {style:'min-width:0'}, el('h2', {style:'margin:0', text:p.person || p.name}),
+          p.person ? el('div', {class:'small', text:p.name}) : null,
+          el('div', {class:'mut small', text:[p.role, p.company].filter(Boolean).join(' · ') + ' · ' + (p.skills || []).length + ' skills'}),
+          el('div', null, top.map(s => el('span', {class:'chip h', text:s.name}))), ovChip(p))),
+      el('div', {class:'row'}, starBtn(p.id), el('span', {class:'badge ' + (done ? 'b-ok' : 'b-no'), text: done ? 'Deprojected' : 'Not deprojected yet'})));
     const go = () => { openId = p.id; renderProfiles(); window.scrollTo(0, 0); };
     row.addEventListener('click', go);
     row.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
     box.append(row);
   });
 }
+function refreshCount(){ const n = all().length; $('cnt').textContent = n ? '(' + n + ')' : ''; }
 
-// Skills dashboard
+/* ---------- project bucket ---------- */
+function todayStr(){ return new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10); }
+function renderBanner(){
+  const t = todayStr(), b = $('banner'), due = local.bucket.filter(x => !x.done && x.remind && x.start && x.start <= t);
+  const rd = typeof todaysReads === 'function' ? todaysReads().filter(x => !local.readDone[x.url]).length : 0;
+  b.textContent = ''; b.hidden = !due.length && !rd;
+  if (due.length) b.append(el('div', null, el('strong', {text:'Time to start: '}), due.map(x => x.title + (x.start < t ? ' (was due ' + x.start + ')' : ' (today)')).join(' · ')));
+  if (rd) b.append(el('div', null, el('strong', {text:'Daily reads: '}), rd + ' link' + (rd === 1 ? '' : 's') + ' waiting for today.'));
+}
+function refreshBucketCount(){ const n = local.bucket.filter(x => !x.done).length; $('bcnt').textContent = local.bucket.length ? '(' + n + ')' : ''; }
+function bucketBtn(p, kind, d){
+  const k = bucketKey(p, kind, d), b = el('button', {class:'ghost sm'}), dupInfo = OV.byKey[k];
+  const paint = () => { const inb = local.bucket.some(x => x.key === k); b.textContent = inb ? '★ In project bucket (tap to remove)' : '☆ Add to project bucket'; b.style.color = inb ? 'var(--ac2)' : ''; };
+  paint();
+  b.addEventListener('click', () => {
+    const i = local.bucket.findIndex(x => x.key === k);
+    if (i >= 0) local.bucket.splice(i, 1);
+    else local.bucket.push({key:k, pid:p.id, from:p.person || p.name, kind, title:d.title || '', note:d.goal || d.scenario || d.outcome || '', hours:d.hours || 0, level:d.level || '', covers:d.covers || [], done:false, start:'', remind:false});
+    save(); paint(); refreshBucketCount();
+  });
+  return el('div', {style:'margin-top:8px'}, dupInfo ? el('div', {class:'small', style:'color:var(--warn);margin-bottom:6px', text:'Same kind of project as ' + dupInfo.person + "'s \"" + dupInfo.title + '". Less worth doing: build a different project, or delete one of the two profiles.'}) : null, b);
+}
+const KINDS = [['all', 'All', ''], ['big', 'Big projects', 't-big'], ['incident', 'Troubleshooting', 't-inc'], ['small', 'Small projects', 't-sm']];
+let dragIdx = null;
+function renderBucket(){
+  OV = overlaps();
+  const a = local.bucket, box = $('blist'); box.textContent = '';
+  const done = a.filter(x => x.done).length;
+  $('b-prog').textContent = '';
+  $('b-prog').append(el('div', {class:'small mut', text:done + ' of ' + a.length + ' done'}), el('div', {class:'bar', style:'margin-top:5px'}, el('i', {style:'width:' + (a.length ? Math.round(done / a.length * 100) : 0) + '%'})));
+  const seg = $('b-seg'); seg.textContent = '';
+  KINDS.forEach(([k, label]) => {
+    const n = k === 'all' ? a.length : a.filter(x => x.kind === k).length;
+    const b = el('button', {class:'tab sm2' + (local.bf === k ? ' on' : ''), text:label + ' (' + n + ')'});
+    b.addEventListener('click', () => { local.bf = k; save(); renderBucket(); });
+    seg.append(b);
+  });
+  $('b-sort').value = local.bs;
+  if (!a.length){ box.append(el('div', {class:'card mut', text:'Your bucket is empty. Open a profile, deproject it, then tap "Add to project bucket" on any project.'})); return; }
+  let vis = a.filter(x => local.bf === 'all' || x.kind === local.bf);
+  if (!vis.length){ box.append(el('div', {class:'card mut', text:'No projects of this type in the bucket yet.'})); return; }
+  const dkey = x => x.start || '9999-99-99';
+  const sorts = {
+    order: null,
+    start: (x, y) => dkey(x).localeCompare(dkey(y)),
+    short: (x, y) => (x.hours || 999) - (y.hours || 999),
+    long: (x, y) => (y.hours || 0) - (x.hours || 0),
+    open: (x, y) => (x.done ? 1 : 0) - (y.done ? 1 : 0)
+  };
+  if (sorts[local.bs]) vis = vis.slice().sort(sorts[local.bs]);
+  const manual = local.bs === 'order';
+  if (!manual) box.append(el('div', {class:'small mut', style:'margin-bottom:8px', text:'Sorted view. Switch Sort to "My order" to drag cards or use the arrows.'}));
+  const move = (i, j) => { const [x] = a.splice(i, 1); a.splice(j, 0, x); save(); renderBucket(); };
+  vis.forEach((x, vi) => {
+    const i = a.indexOf(x), dup = OV.byKey[x.key];
+    const cb = el('input', {type:'checkbox', 'aria-label':'Done'}); cb.checked = !!x.done;
+    cb.addEventListener('change', () => { x.done = cb.checked; save(); renderBucket(); refreshBucketCount(); });
+    const dt = el('input', {type:'date', 'aria-label':'Start date'}); dt.value = x.start || '';
+    dt.addEventListener('change', () => { x.start = dt.value; save(); renderBanner(); });
+    const rc = el('input', {type:'checkbox'}); rc.checked = !!x.remind;
+    rc.addEventListener('change', () => { x.remind = rc.checked; save(); });
+    const rm = sureBtn('Remove', () => { a.splice(a.indexOf(x), 1); save(); renderBucket(); refreshBucketCount(); });
+    const ctrl = el('div', {class:'row', style:'margin-top:10px'});
+    if (manual){
+      const up = el('button', {class:'ghost sm', text:'↑', title:'Move up'}), dn = el('button', {class:'ghost sm', text:'↓', title:'Move down'});
+      up.addEventListener('click', () => { const t = vis[vi - 1]; if (t) move(i, a.indexOf(t)); });
+      dn.addEventListener('click', () => { const t = vis[vi + 1]; if (t) move(i, a.indexOf(t)); });
+      ctrl.append(up, dn);
+    }
+    ctrl.append(el('span', {class:'small mut', text:'Start on'}), dt, el('label', {class:'chk', style:'margin:0'}, rc, 'Remind me'), rm);
+    const tag = x.kind === 'big' ? ['t-big', 'Big'] : x.kind === 'incident' ? ['t-inc', 'Troubleshooting'] : ['t-sm', 'Small'];
+    const card = el('div', {class:'card bk k-' + x.kind + (dup && !x.done ? ' dup' : ''), draggable: manual ? 'true' : 'false'}, cb,
+      el('div', {class:'bkbody'},
+        el('div', {class:'row'}, el('strong', {style: x.done ? 'text-decoration:line-through;opacity:.55' : '', text:(manual ? (vi + 1) + '. ' : '') + x.title}),
+          el('span', {class:'tag ' + tag[0], text:tag[1]}), dup ? el('span', {class:'tag t-inc', text:'Similar project'}) : null),
+        el('div', {class:'mut small', text:[x.from, x.level, x.hours ? 'about ' + x.hours + ' h' : ''].filter(Boolean).join(' · ')}),
+        dup ? el('div', {class:'small', style:'color:var(--warn);margin-top:6px', text:'Same kind of project as ' + dup.person + "'s \"" + dup.title + '". Less worth doing: pick a different project or skip this one.'}) : null,
+        el('details', null, el('summary', {text:'What it is'}), el('div', {class:'small', text:x.note}), el('div', {class:'small mut', text:'Covers: ' + (x.covers || []).join(', ')})),
+        ctrl));
+    if (manual){
+      card.addEventListener('dragstart', () => { dragIdx = i; });
+      card.addEventListener('dragover', e => { e.preventDefault(); card.classList.add('over'); });
+      card.addEventListener('dragleave', () => card.classList.remove('over'));
+      card.addEventListener('drop', e => { e.preventDefault(); card.classList.remove('over'); if (dragIdx !== null && dragIdx !== i && a[dragIdx]) move(dragIdx, i); dragIdx = null; });
+    }
+    box.append(card);
+  });
+}
+$('b-sort').addEventListener('change', () => { local.bs = $('b-sort').value; save(); renderBucket(); });
+
+/* ---------- skills analyser dashboard ---------- */
 const LV = ['0 Not started','1 Heard of it','2 Learning','3 With help','4 Alone','5 Can teach'];
 function aggregate(){
   const m = {}, a = all();
   a.forEach(p => { const seen = new Set(); (p.skills || []).forEach(s => {
-    const k = s.name.toLowerCase(); if (seen.has(k)) return; seen.add(k);
+    const k = s.name.toLowerCase(); if (seen.has(k) || local.hide[k]) return; seen.add(k);
     const r = m[k] = m[k] || {key:k, name:s.name, cat:s.category, n:0, hands:0, ev:[]}; r.n++; if (s.depth === 'hands-on') r.hands++;
     if (s.evidence && r.ev.length < 3) r.ev.push(s.evidence); }); });
   const total = a.length;
@@ -380,32 +746,94 @@ function aggregate(){
   rows.sort((x, y) => y.n - x.n || y.hands - x.hands || x.name.localeCompare(y.name));
   return {rows, total};
 }
+function ring(pct, color, big, label){
+  const r = 32, c = 2 * Math.PI * r;
+  const s = svg('svg', {viewBox:'0 0 80 80'},
+    svg('circle', {cx:40, cy:40, r, fill:'none', stroke:'rgba(255,255,255,.08)', 'stroke-width':9}),
+    svg('circle', {cx:40, cy:40, r, fill:'none', stroke:color, 'stroke-width':9, 'stroke-linecap':'round', 'stroke-dasharray':c, 'stroke-dashoffset':c * (1 - Math.max(0, Math.min(100, pct)) / 100), transform:'rotate(-90 40 40)', class:'ringp', style:'--c:' + c}));
+  return el('div', {class:'kpi'}, el('div', {class:'ringwrap'}, s, el('em', {text:Math.round(pct) + '%'})), el('div', null, el('b', {text:big}), el('span', {text:label})));
+}
+function statCard(big, label, color){
+  return el('div', {class:'kpi'}, el('div', {class:'ringwrap'}, svg('svg', {viewBox:'0 0 80 80'}, svg('circle', {cx:40, cy:40, r:32, fill:'none', stroke:color, 'stroke-width':3, 'stroke-dasharray':'3 7', 'stroke-linecap':'round'})), el('em', {style:'font-size:20px', text:String(big)})), el('div', null, el('b', {text:String(big)}), el('span', {text:label})));
+}
+function checklistStats(){
+  const t = local.tree; let total = 0, done = 0;
+  if (t) t.groups.forEach(g => { if (local.tdel[g.name.toLowerCase()]) return; (g.subs || []).forEach(s => { if (local.tdel[tkey(g, s)]) return; total++; if (local.tick[tkey(g, s)]) done++; }); });
+  return {total, done};
+}
 function renderDash(){
-  const {rows, total} = aggregate(), box = $('agg'); box.textContent = ''; $('tiles').textContent = ''; $('next').textContent = '';
-  if (!total){ box.append(el('div', {class:'mut', style:'padding:8px 0', text:'Add and analyze profiles to see the dashboard.'})); return; }
-  const top = rows.slice(0, 30);
-  const wsum = top.reduce((s, r) => s + r.demand, 0) || 1;
-  const ready = Math.round(top.reduce((s, r) => s + r.demand * r.lv / 5, 0) / wsum * 100);
+  renderTree();
+  const {rows, total} = aggregate();
+  ['kpis', 'c-demand', 'c-cat', 'c-heat', 'next', 'agg', 'skill-del'].forEach(id => $(id).textContent = '');
+  if (!total){ $('kpis').append(el('div', {class:'card mut', style:'grid-column:1/-1', text:'Add and analyze profiles to see the dashboard.'})); return; }
+  const top = rows.slice(0, 30), wsum = top.reduce((s, r) => s + r.demand, 0) || 1;
+  const ready = top.reduce((s, r) => s + r.demand * r.lv / 5, 0) / wsum * 100;
   const learned = rows.filter(r => r.lv >= 4).length, learning = rows.filter(r => r.lv >= 1 && r.lv < 4).length;
-  [['Profiles analyzed', total], ['Skills found', rows.length], ['Role match', ready + '%'], ['Skills at level 4+', learned], ['In progress', learning]]
-    .forEach(([l, v]) => $('tiles').append(el('div', {class:'tile'}, el('b', {text:String(v)}), el('span', {text:l}))));
-  const nx = rows.filter(r => r.lv < 4).sort((a, b) => b.pri - a.pri).slice(0, 6);
+  const cs = checklistStats();
+  $('kpis').append(ring(ready, '#2dd4bf', ready.toFixed(0) + '%', 'Role match, weighted by demand'),
+    ring(cs.total ? cs.done / cs.total * 100 : 0, '#fbbf24', cs.done + ' / ' + cs.total, 'Checklist skills ticked'),
+    statCard(total, 'Profiles analysed', '#60a5fa'),
+    statCard(learned + ' / ' + rows.length, 'Skills at level 4+ (' + learning + ' in progress)', '#fb7185'));
+  // demand vs you
+  const dm = $('c-demand');
+  dm.append(el('h2', {text:'Most requested skills vs your level'}),
+    el('div', {class:'legend'}, el('span', null, el('i', {style:'background:var(--ac)'}), 'Share of profiles using it'), el('span', null, el('i', {style:'background:var(--ac2)'}), 'Your level')));
+  rows.slice(0, 12).forEach(r => dm.append(el('div', {class:'dm'}, el('div', {style:'white-space:nowrap;overflow:hidden;text-overflow:ellipsis', title:r.name, text:r.name}),
+    el('div', {class:'two2'}, el('div', {class:'bar'}, el('i', {style:'width:' + Math.round(r.demand * 100) + '%'})), el('div', {class:'bar amber'}, el('i', {style:'width:' + Math.round(r.lv / 5 * 100) + '%'}))),
+    el('div', {class:'mut', text:Math.round(r.demand * 100) + '%'}))));
+  // categories + depth
+  const cc = $('c-cat'), cats = {};
+  rows.forEach(r => { cats[r.cat] = (cats[r.cat] || 0) + 1; });
+  const cat = Object.entries(cats).sort((x, y) => y[1] - x[1]), ctot = rows.length || 1;
+  cc.append(el('h2', {text:'Skill areas'}));
+  const R = 40, C = 2 * Math.PI * R; let acc = 0;
+  const ds = svg('svg', {viewBox:'0 0 100 100', class:'donut'}, svg('circle', {cx:50, cy:50, r:R, fill:'none', stroke:'rgba(255,255,255,.06)', 'stroke-width':14}));
+  cat.forEach(([n, v], i) => { const len = v / ctot * C; ds.append(svg('circle', {cx:50, cy:50, r:R, fill:'none', stroke:PAL[i % PAL.length], 'stroke-width':14, 'stroke-dasharray':(Math.max(len - 1.2, 0.1)) + ' ' + C, 'stroke-dashoffset':-acc, transform:'rotate(-90 50 50)'})); acc += len; });
+  const t1 = svg('text', {x:50, y:51, 'text-anchor':'middle', fill:'#eaf0ff', 'font-size':'16', 'font-weight':'700', 'font-family':'Sora, sans-serif'}); t1.textContent = String(rows.length);
+  const t2 = svg('text', {x:50, y:63, 'text-anchor':'middle', fill:'#98a6c8', 'font-size':'7'}); t2.textContent = 'skills';
+  ds.append(t1, t2);
+  cc.append(el('div', {class:'donutrow'}, ds, el('div', {class:'cl'}, cat.slice(0, 8).map(([n, v], i) => el('div', null, el('i', {style:'background:' + PAL[i % PAL.length]}), el('span', {text:n}), el('b', {text:String(v)}))))));
+  const dc = {'hands-on': 0, working: 0, mentioned: 0, inferred: 0};
+  all().forEach(p => (p.skills || []).forEach(s => { if (!local.hide[s.name.toLowerCase()] && dc[s.depth] !== undefined) dc[s.depth]++; }));
+  const dt = Object.values(dc).reduce((x, y) => x + y, 0) || 1, dcol = {'hands-on':'var(--ac)', working:'var(--ac2)', mentioned:'#5b6ca3', inferred:'#2c3764'};
+  cc.append(el('h3', {text:'How deep the profiles go'}), el('div', {class:'strip'}, Object.keys(dc).map(k => el('div', {style:'width:' + (dc[k] / dt * 100) + '%;background:' + dcol[k], title:k + ': ' + dc[k]}))),
+    el('div', {class:'legend'}, Object.keys(dc).map(k => el('span', null, el('i', {style:'background:' + dcol[k]}), k + ' ' + dc[k]))));
+  // heat map
+  const hm = $('c-heat'), hs = rows.slice(0, 14), ps = all();
+  hm.append(el('h2', {text:'Who uses what'}), el('div', {class:'legend'}, [['hands-on', 'var(--ac)'], ['working', 'var(--ac2)'], ['mentioned', '#5b6ca3'], ['inferred', '#2c3764']].map(([k, c]) => el('span', null, el('i', {style:'background:' + c}), k))));
+  const grid = el('div', {class:'hm', style:'grid-template-columns:170px repeat(' + hs.length + ',24px)'});
+  grid.append(el('div')); hs.forEach(r => grid.append(el('div', {class:'hh', text:r.name})));
+  ps.forEach(p => {
+    const mp = {}; (p.skills || []).forEach(s => { mp[s.name.toLowerCase()] = s.depth; });
+    grid.append(el('div', {class:'hn', title:p.person || p.name, text:p.person || p.name}));
+    hs.forEach(r => { const d = mp[r.key]; grid.append(el('div', {class:'hc d-' + (d || 'none'), title:(p.person || p.name) + ' · ' + r.name + ' · ' + (d || 'not mentioned')})); });
+  });
+  hm.append(el('div', {class:'hmwrap'}, grid));
+  // learn next
+  const nx = rows.filter(r => r.lv < 4).sort((x, y) => y.pri - x.pri).slice(0, 6);
   if (!nx.length) $('next').append(el('div', {class:'mut small', text:'You are at level 4+ on every skill found. Add more profiles.'}));
-  nx.forEach((r, i) => $('next').append(el('div', {class:'small', style:'padding:4px 0'}, (i + 1) + '. ', el('strong', {text:r.name}), ' · ' + r.cat + ' · in ' + r.n + '/' + total + ' profiles · priority ' + r.pri)));
+  nx.forEach((r, i) => $('next').append(el('div', {style:'padding:7px 0;border-bottom:1px solid var(--line)'}, el('div', {class:'row', style:'justify-content:space-between;flex-wrap:nowrap'}, el('span', null, el('strong', {text:(i + 1) + '. ' + r.name}), el('span', {class:'mut small', text:'  ' + r.cat + ' · ' + r.n + '/' + total + ' profiles'})), el('span', {class:'pri', style:'color:var(--ac2)', text:String(r.pri)})), el('div', {class:'bar amber', style:'margin-top:5px'}, el('i', {style:'width:' + Math.min(r.pri, 100) + '%'})))));
+  // table
   top.forEach(r => {
-    const sel = el('select', null, LV.map((t, i) => el('option', {value:String(i), text:t})));
+    const sel = el('select', {'aria-label':'Your level for ' + r.name}, LV.map((t, i) => el('option', {value:String(i), text:t})));
     sel.value = String(r.lv);
     sel.addEventListener('change', () => { local.lv[r.key] = {level:+sel.value}; save(); renderDash(); });
     const dBtn = el('button', {class:'ghost sm', text: local.depth[r.key] ? 'View depth' : 'Go deeper'});
     const dBox = el('div', {style:'grid-column:1/-1', hidden:'hidden'});
     dBtn.addEventListener('click', () => deepen(r, dBtn, dBox));
-    box.append(el('div', {class:'skrow'},
+    const xBtn = sureBtn('Delete', () => { local.hide[r.key] = 1; save(); renderDash(); }, 'ghost sm danger', 'Delete this skill from the dashboard');
+    $('agg').append(el('div', {class:'skrow'},
       el('div', null, el('strong', {text:r.name}), el('div', {class:'mut small', text:r.cat})),
       el('div', {class:'bar'}, el('i', {style:'width:' + Math.round(r.demand * 100) + '%'})),
       el('div', {class:'small', text:r.n + '/' + total + (r.hands ? ' ●' : '')}),
-      sel, el('div', {class:'pri', text:String(r.pri)}), dBtn, dBox));
-    if (local.depth[r.key]) { /* shown on click */ }
+      sel, el('div', {class:'pri', text:String(r.pri)}), el('div', {class:'acts'}, dBtn, xBtn), dBox));
   });
+  const hidden = Object.keys(local.hide);
+  if (hidden.length){
+    const d = el('details', null, el('summary', {text:'Deleted skills (' + hidden.length + ')'}));
+    hidden.forEach(k => { const b = el('button', {class:'ghost sm', text:'Restore'}); b.addEventListener('click', () => { delete local.hide[k]; save(); renderDash(); }); d.append(el('div', {class:'row', style:'padding:4px 0'}, el('span', {class:'small', text:k}), b)); });
+    $('skill-del').append(d);
+  }
 }
 function depthView(d){
   const b = el('div', {class:'opt'});
@@ -426,7 +854,6 @@ async function deepen(r, btn, box){
   } catch (e) { box.textContent = 'Could not load: ' + (e && e.message || e); }
   finally { btn.disabled = false; }
 }
-
 $('advise').addEventListener('click', async () => {
   const {rows, total} = aggregate(); $('advout').hidden = true;
   if (!total){ $('advstatus').textContent = 'Add profiles first.'; return; }
@@ -440,40 +867,345 @@ $('advise').addEventListener('click', async () => {
   finally { $('advise').disabled = false; }
 });
 
-// Backup
-$('copy').addEventListener('click', async () => {
-  const data = JSON.stringify({profiles: all().map(p => Object.assign({}, p, {projects: projOf(p)})), lv: local.lv, depth: local.depth});
-  try { await navigator.clipboard.writeText(data); $('copied').textContent = 'Copied.'; }
-  catch (e) { $('copied').textContent = 'Copy blocked. Select the text below.'; $('imp').value = data; }
-});
-$('restore').addEventListener('click', () => {
+/* ---------- skill checklist (tree) ---------- */
+const TREE_PROMPT = `You build a skill checklist for a learner from the profiles of people in the target job roles. Group the skills into MAIN skills (for example AWS, Kubernetes, Terraform, Observability, CI/CD, MLOps, LLMOps, Security, GenAI) and split each into specific, learnable SUB-SKILLS.
+Strict rules for sub-skills: each must be a concrete thing to learn or do, never a bare tool name. Good: "S3 bucket versioning and lifecycle rules", "RDS performance monitoring with CloudWatch and Performance Insights", "EC2 launch templates and autoscaling groups", "Prometheus alert rules and Alertmanager routing". Bad: "S3", "RDS", "EC2", "Prometheus".
+Use what the profiles actually describe first (src "profiles"). Where the profiles name a main skill but not its parts, add the standard parts a hands-on engineer needs (src "suggested"). 5 to 10 sub-skills per main skill, 8 to 14 main skills, ordered by how many profiles use the main skill. count = number of profiles whose text supports that item (0 for suggested).
+Return ONLY JSON: {"groups":[{"name":"AWS","category":"Cloud","count":0,"subs":[{"name":"","count":0,"src":"profiles|suggested","evidence":"short reason"}]}]}
+PROFILES:
+`;
+function treeInput(){
+  return all().map(p => {
+    const tasks = [];
+    (p.experience || []).forEach(x => (x.tasks || []).forEach(t => { if (!/no task description/i.test(t)) tasks.push(String(t).slice(0, 170)); }));
+    return (p.person || p.name) + ' | skills: ' + (p.skills || []).map(s => s.name + '(' + s.depth + ')').join(', ') + (tasks.length ? ' | tasks: ' + tasks.slice(0, 14).join(' ; ') : '');
+  }).join('\n').slice(0, 30000);
+}
+function tkey(g, s){ return (g.name + '|' + s.name).toLowerCase(); }
+function renderTree(){
+  const box = $('tree'), sum = $('tree-sum'), dbox = $('tree-del'); box.textContent = ''; sum.textContent = ''; dbox.textContent = '';
+  const t = local.tree;
+  if (!t || !(t.groups || []).length){ box.append(el('div', {class:'mut small', text:'Nothing here yet. Add and analyse profiles, then tap Build from profiles.'})); return; }
+  const cs = checklistStats();
+  sum.append(el('strong', {text:cs.done + ' of ' + cs.total + ' skills ticked'}), el('div', {class:'bar', style:'margin-top:5px'}, el('i', {style:'width:' + (cs.total ? Math.round(cs.done / cs.total * 100) : 0) + '%'})));
+  if (t.n !== all().length) sum.append(el('div', {class:'small', style:'color:var(--warn);margin-top:6px', text:'You have added or removed profiles since this was built. Tap Build from profiles to refresh. Your ticks and deletions are kept.'}));
+  const deleted = [];
+  t.groups.forEach(g => {
+    const gk = g.name.toLowerCase();
+    if (local.tdel[gk]){ deleted.push({label:g.name, key:gk}); return; }
+    const all2 = g.subs || [], subs = all2.filter(s => !local.tdel[tkey(g, s)]);
+    all2.filter(s => local.tdel[tkey(g, s)]).forEach(s => deleted.push({label:g.name + ': ' + s.name, key:tkey(g, s)}));
+    if (!subs.length) return;
+    const d = subs.filter(s => local.tick[tkey(g, s)]).length;
+    const gcb = el('input', {type:'checkbox', 'aria-label':'Tick all of ' + g.name}); gcb.checked = d === subs.length; gcb.indeterminate = d > 0 && d < subs.length;
+    gcb.addEventListener('click', e => e.stopPropagation());
+    gcb.addEventListener('change', () => { subs.forEach(s => { if (gcb.checked) local.tick[tkey(g, s)] = 1; else delete local.tick[tkey(g, s)]; }); save(); renderTree(); if (!$('v-agg').hidden) renderKpisOnly(); });
+    const gx = sureBtn('✕', () => { local.tdel[gk] = 1; save(); renderTree(); renderKpisOnly(); }, 'tx', 'Delete this main skill');
+    const det = el('details', {class:'tg'});
+    if (local.treeOpen && local.treeOpen[g.name]) det.open = true;
+    det.addEventListener('toggle', () => { local.treeOpen = local.treeOpen || {}; local.treeOpen[g.name] = det.open; });
+    det.append(el('summary', null, gcb, el('span', {text:g.name}), el('span', {class:'tc', style:'margin-left:auto', text:d + '/' + subs.length}), gx),
+      el('div', {class:'bar tmini'}, el('i', {style:'width:' + Math.round(d / subs.length * 100) + '%;background:' + hue(g.name)})));
+    subs.forEach(s => {
+      const k = tkey(g, s), cb = el('input', {type:'checkbox'}); cb.checked = !!local.tick[k];
+      cb.addEventListener('change', () => { if (cb.checked) local.tick[k] = 1; else delete local.tick[k]; save(); renderTree(); renderKpisOnly(); });
+      const lab = el('label', {class:'ts' + (cb.checked ? ' on' : ''), title:s.evidence || ''}, cb, el('span', {class:'nm', text:s.name}),
+        el('span', {class:'tc', text: s.src === 'suggested' ? 'suggested' : (s.count ? s.count + ' prof.' : '')}));
+      const sx = sureBtn('✕', () => { local.tdel[k] = 1; save(); renderTree(); renderKpisOnly(); }, 'tx', 'Delete this skill');
+      lab.append(sx); det.append(lab);
+    });
+    box.append(det);
+  });
+  if (deleted.length){
+    const d = el('details', null, el('summary', {text:'Deleted from checklist (' + deleted.length + ')'}));
+    deleted.forEach(x => { const b = el('button', {class:'ghost sm', text:'Restore'}); b.addEventListener('click', () => { delete local.tdel[x.key]; save(); renderTree(); renderKpisOnly(); }); d.append(el('div', {class:'row', style:'padding:4px 0'}, el('span', {class:'small', text:x.label}), b)); });
+    dbox.append(d);
+  }
+}
+function renderKpisOnly(){ if (!$('v-agg').hidden) renderDash(); }
+$('tree-go').addEventListener('click', async () => {
+  if (!all().length){ $('tree-st').textContent = 'Add profiles first.'; return; }
+  $('tree-go').disabled = true; $('tree-st').textContent = 'Reading all profiles...';
   try {
-    let d = JSON.parse($('imp').value); if (Array.isArray(d)) d = {profiles:d};
-    (d.profiles || []).forEach(p => { if (p && p.id && !all().some(x => x.id === p.id)) local.added.push(p); });
-    Object.assign(local.lv, d.lv || {}); Object.assign(local.depth, d.depth || {});
-    save(); $('copied').textContent = 'Restored.'; refreshCount();
-  } catch (e) { $('copied').textContent = 'That is not valid data.'; }
+    const out = await askJSON(TREE_PROMPT + treeInput(), $('tree-st'));
+    const groups = (out.groups || []).map(g => ({name:String(g.name || ''), category:String(g.category || ''), count:+g.count || 0, subs:(g.subs || []).map(s => ({name:String(s.name || ''), count:+s.count || 0, src:s.src === 'suggested' ? 'suggested' : 'profiles', evidence:String(s.evidence || '')})).filter(s => s.name)})).filter(g => g.name && g.subs.length);
+    if (!groups.length) throw new Error('No skills came back, try again.');
+    local.tree = {at: Date.now(), n: all().length, groups};
+    save(); $('tree-st').textContent = ''; renderDash();
+  } catch (e) { $('tree-st').textContent = 'Could not build: ' + (e && e.message || e); }
+  finally { $('tree-go').disabled = false; }
 });
 
-function learner(){
-  const m = local.me;
-  if (!m || !(m.job || m.does || m.knows || m.about)) return LEARNER + 'Judge the learner level from this background and keep projects moderate. ';
-  const lv = m.level || 'auto';
-  const rule = lv === 'beginner' ? 'The learner is a BEGINNER: order the small projects from beginner to advanced, and grow the big project phase by phase from simple foundations. '
-    : lv === 'intermediate' ? 'The learner is INTERMEDIATE: start at intermediate level and finish at advanced. '
-    : (lv === 'advanced' || lv === 'pro') ? 'The learner is ADVANCED or PRO: skip basics and make projects advanced or production-grade (scale, security, cost, reliability, SLOs, failure handling). '
-    : 'Judge the learner level from the background: if they look like a beginner order projects from beginner to advanced, if advanced make them pro-level. ';
-  return 'Learner background, written by the learner. Job: ' + (m.job || '-') + '. What they do: ' + (m.does || '-') + '. What they know: ' + (m.knows || '-') + '. Goal: ' + (m.goal || '-') + '. Extra: ' + (m.about || '-') + '. Self-rated level: ' + lv + '. ' + rule + 'Build on what they already know and spend project time on the gaps. ';
+/* ---------- find profiles ---------- */
+let cands = [], picked = new Set();
+$('f-go').addEventListener('click', async () => {
+  const title = $('f-title').value.trim();
+  if (!title){ $('f-status').textContent = 'Enter a domain or job title first.'; return; }
+  let saved = false;
+  try { const db = await claude.use('db'); if (db){ await db.collection('searches').doc('s' + Date.now()).set({title, companyType: $('f-co').value, experience: $('f-exp').value, minFollowers: $('f-fol').value, count: +$('f-n').value, rejectThin: $('f-thin').checked, rejectOldMismatch: $('f-old').checked, status: 'pending', progress: [], at: Date.now()}); saved = true; } } catch (e) {}
+  try { const c = await claude.use('comments'); if (c){ c.openComposer({element: $('f-title')}); $('f-status').textContent = (saved ? 'Search saved. ' : '') + 'Queued. To run it right now, send any comment on the right (optional). Otherwise Claude picks it up within the hour.'; return; } } catch (e) {}
+  $('f-status').textContent = 'Could not reach Claude from here. Tell Claude in the chat what to search.';
+});
+function renderCands(){
+  const box = $('f-list'); box.textContent = ''; $('f-res').hidden = !cands.length;
+  cands.forEach(c => {
+    const cb = el('input', {type:'checkbox', style:'width:auto;margin-top:6px', 'aria-label':'Pick ' + (c.person || 'profile')}); cb.checked = picked.has(c.id);
+    cb.addEventListener('change', () => { if (cb.checked) picked.add(c.id); else picked.delete(c.id); });
+    box.append(el('div', {class:'opt', style:'display:flex;gap:12px;align-items:flex-start'}, cb,
+      el('div', {class:'avatar', style:'width:38px;height:38px;font-size:14px;background:' + hue(c.person || c.company), text:initials(c.person || c.company)}),
+      el('div', null,
+      el('strong', {text:(c.rank ? c.rank + '. ' : '') + (c.person || c.company || 'Profile')}),
+      el('div', {class:'small', text:[c.headline, c.company, c.location].filter(Boolean).join(' · ')}),
+      c.why ? el('div', {class:'small mut', text:c.why}) : null,
+      c.link && String(c.link).startsWith('https://') ? el('a', {href:c.link, target:'_blank', rel:'noopener', class:'small', style:'color:var(--ac)', text:'Open profile'}) : null)));
+  });
 }
+$('f-pick').addEventListener('click', async () => {
+  const sel = cands.filter(c => picked.has(c.id));
+  if (!sel.length){ $('f-pstatus').textContent = 'Tick at least one profile.'; return; }
+  if ($('f-pick').disabled) return;
+  $('f-pick').disabled = true; $('f-pstatus').textContent = 'Queueing...';
+  setTimeout(() => { $('f-pick').disabled = false; }, 15000);
+  let n = 0;
+  try { const db = await claude.use('db'); if (db){ for (const c of sel){ await db.collection('requests').doc('rq' + btoa(unescape(encodeURIComponent(c.link || c.id))).replace(/[^A-Za-z0-9]/g, '').slice(-40)).set({person: c.person || '', label: [c.company, c.headline].filter(Boolean).join(', '), link: c.link || '', status: 'pending', at: Date.now()}); n++; } } } catch (e) {}
+  try { const c = await claude.use('comments'); if (c){ c.openComposer({element: $('f-pick')}); $('f-pstatus').textContent = n + ' queued. To run now, send any comment on the right (optional); otherwise Claude picks it up within the hour. Profiles appear under Shortlisted profiles; click Deproject on each.'; return; } } catch (e) {}
+  $('f-pstatus').textContent = 'Could not reach Claude from here.';
+});
+
+/* ---------- my skills ---------- */
 function fillMe(){ const m = local.me || {}; $('me-job').value = m.job || ''; $('me-level').value = m.level || 'auto'; $('me-does').value = m.does || ''; $('me-knows').value = m.knows || ''; $('me-goal').value = m.goal || ''; $('me-about').value = m.about || ''; }
 fillMe();
 $('me-save').addEventListener('click', async () => {
   local.me = {job: $('me-job').value.trim(), level: $('me-level').value, does: $('me-does').value.trim(), knows: $('me-knows').value.trim(), goal: $('me-goal').value.trim(), about: $('me-about').value.trim()};
   save(); $('me-status').textContent = 'Saved. Projects you deproject from now on use this.';
+  try { const db = await claude.use('db'); if (db) await db.collection('me').doc('context').set(local.me); } catch (e) {}
 });
 
-function refreshCount(){ const n = all().length; $('cnt').textContent = n ? '(' + n + ')' : ''; }
-refreshCount();
+/* ---------- backup ---------- */
+function collect(){ return {v:3, profiles: all().map(p => Object.assign({}, p, {projects: projOf(p)})), lv: local.lv, depth: local.depth, star: local.star, bucket: local.bucket, tick: local.tick, tree: local.tree, hide: local.hide, tdel: local.tdel, readDone: local.readDone, rs: local.rs, jobSt: local.jobSt, jp: local.jp, resumes: local.resumes, me: local.me || null}; }
+function restoreText(txt){
+  try {
+    let d = JSON.parse(txt); if (Array.isArray(d)) d = {profiles:d};
+    (d.profiles || []).forEach(p => { if (p && p.id && !all().some(x => x.id === p.id)) local.added.push(p); });
+    Object.assign(local.lv, d.lv || {}); Object.assign(local.depth, d.depth || {}); Object.assign(local.star, d.star || {});
+    Object.assign(local.tick, d.tick || {}); Object.assign(local.hide, d.hide || {}); Object.assign(local.tdel, d.tdel || {});
+    if (d.tree && !local.tree) local.tree = d.tree;
+    Object.assign(local.readDone, d.readDone || {}); Object.assign(local.jobSt, d.jobSt || {}); Object.assign(local.resumes, d.resumes || {});
+    if (d.rs) local.rs = Object.assign(local.rs, d.rs); if (d.jp && !Object.keys(local.jp).length) local.jp = d.jp;
+    (d.bucket || []).forEach(b => { if (b && b.key && !local.bucket.some(x => x.key === b.key)) local.bucket.push(b); });
+    if (d.me && !local.me) local.me = d.me;
+    save(); refreshCount(); refreshBucketCount(); fillMe(); $('copied').textContent = 'Restored.';
+  } catch (e) { $('copied').textContent = 'That is not valid backup data.'; }
+}
+$('dl').addEventListener('click', async () => {
+  const day = new Date().toISOString().slice(0, 10), name = 'skills-analyser-backup-' + day + '.json';
+  try {
+    const dls = await claude.use('downloads');
+    if (!dls){ $('copied').textContent = 'Download is not available in this view. Use Copy to clipboard.'; return; }
+    await dls.save({filename: name, data: JSON.stringify(collect(), null, 1)});
+    $('copied').textContent = 'Saved ' + name;
+  } catch (e) { $('copied').textContent = 'Download was cancelled or blocked. Use Copy to clipboard.'; }
+});
+$('copy').addEventListener('click', async () => {
+  const data = JSON.stringify(collect());
+  try { await navigator.clipboard.writeText(data); $('copied').textContent = 'Copied.'; }
+  catch (e) { $('copied').textContent = 'Copy blocked. Select the text below and copy it.'; $('imp').value = data; }
+});
+$('up').addEventListener('change', () => {
+  const f = $('up').files[0]; if (!f) return;
+  const r = new FileReader(); r.onload = () => restoreText(String(r.result)); r.readAsText(f);
+});
+$('restore').addEventListener('click', () => restoreText($('imp').value));
+
+/* ---------- live data and sync ---------- */
+var syncT = null;
+function queueSync(){
+  clearTimeout(syncT);
+  syncT = setTimeout(async () => { try { const db = await claude.use('db'); if (db) await db.collection('me').doc('state').set({star: local.star, bucket: local.bucket, lv: local.lv, tick: local.tick, tree: local.tree, hide: local.hide, tdel: local.tdel, readDone: local.readDone, rs: local.rs, jobSt: local.jobSt}); } catch (e) {} }, 1500);
+}
+(async () => {
+  try {
+    const db = await claude.use('db'); if (!db) return;
+    db.collection('profiles').onSnapshot(snap => {
+      remote = snap.docs.map(d => Object.assign({id: d.id}, d.data()));
+      refreshCount();
+      if (!$('v-profiles').hidden) renderProfiles();
+      if (!$('v-agg').hidden) renderDash();
+    });
+    db.collection('reads').onSnapshot(snap => { readsQ = snap.docs.map(d => Object.assign({id: d.id}, d.data())).sort((a, b) => (a.order || 0) - (b.order || 0)); if (!$('v-reads').hidden) renderReads(); renderBanner(); });
+    db.collection('jobs').onSnapshot(snap => { jobsL = snap.docs.map(d => Object.assign({id: d.id}, d.data())); if (!$('v-jobs').hidden) renderJobs(); });
+    db.collection('jobreq').onSnapshot(snap => {
+      const a = snap.docs.map(d => d.data()).sort((x, y) => (y.at || 0) - (x.at || 0)), s = a[0], box = $('j-live');
+      if (!s){ box.hidden = true; return; }
+      box.hidden = false;
+      $('j-live-t').textContent = 'Latest job search: ' + s.roles + ' · ' + (s.status === 'done' ? 'finished' : s.status === 'working' ? 'Claude is working on it' : 'queued. Claude picks it up within the hour, or right away if you send a comment');
+      const ul = $('j-live-l'); ul.textContent = ''; (s.progress || []).forEach(x => ul.append(el('li', {text:String(x)})));
+    });
+    db.collection('candidates').onSnapshot(snap => { cands = snap.docs.map(d => Object.assign({id: d.id}, d.data())).sort((a, b) => (a.rank || 999) - (b.rank || 999)); renderCands(); });
+    db.collection('searches').onSnapshot(snap => {
+      const a = snap.docs.map(d => d.data()).sort((x, y) => (y.at || 0) - (x.at || 0)), s = a[0], box = $('f-live');
+      if (!s){ box.hidden = true; return; }
+      box.hidden = false;
+      $('f-live-t').textContent = 'Latest search: ' + s.title + ' · ' + (s.status === 'done' ? 'finished' : s.status === 'working' ? 'Claude is working on it' : 'queued. Claude picks it up within the hour, or right away if you send a comment');
+      const ul = $('f-live-l'); ul.textContent = '';
+      (s.progress || []).forEach(x => ul.append(el('li', {text:String(x)})));
+    });
+    if (!(local.me && (local.me.job || local.me.does))){ const s = await db.collection('me').doc('context').get(); if (s.exists){ local.me = s.data(); save(); fillMe(); } }
+    if (!local.bucket.length && !Object.keys(local.star).length){
+      const s = await db.collection('me').doc('state').get();
+      if (s.exists){ const d = s.data(); local.star = d.star || {}; local.bucket = d.bucket || []; local.tick = d.tick || {}; local.tree = d.tree || null; local.hide = d.hide || {}; local.tdel = d.tdel || {}; local.readDone = d.readDone || {}; local.jobSt = d.jobSt || {}; if (d.rs) local.rs = Object.assign(local.rs, d.rs); if (d.lv && !Object.keys(local.lv).length) local.lv = d.lv; save(); refreshBucketCount(); if (!$('v-profiles').hidden) renderProfiles(); }
+    }
+  } catch (e) {}
+})();
+/* ---------- daily reads ---------- */
+let readsQ = [], jobsL = [];
+function skillPri(skill){
+  const s = String(skill || '').toLowerCase(); if (!s) return 0;
+  let best = 0; aggregate().rows.forEach(r => { if (r.key.includes(s) || s.includes(r.key)) best = Math.max(best, r.lv >= 4 ? 0 : r.pri); });
+  return best;
+}
+function validRead(x){ return x && String(x.url || '').startsWith('https://') && x.title; }
+function orderedReads(){
+  return readsQ.filter(x => validRead(x) && !local.readDone[x.url]).map(x => Object.assign({}, x, {pri: skillPri(x.skill)})).sort((a, b) => b.pri - a.pri || (a.order || 0) - (b.order || 0));
+}
+function todaysReads(){
+  const n = +local.rs.perDay || 5, t = todayStr();
+  const doneToday = readsQ.filter(x => validRead(x) && local.readDone[x.url] === t);
+  return doneToday.concat(orderedReads().slice(0, Math.max(0, n - doneToday.length)));
+}
+function nextDate(d, wk){ const x = new Date(d + 'T12:00:00'); do { x.setDate(x.getDate() + 1); } while (wk && (x.getDay() === 0 || x.getDay() === 6)); return x.toISOString().slice(0, 10); }
+function readCard(x){
+  const done = !!local.readDone[x.url], pri = skillPri(x.skill);
+  const cb = el('input', {type:'checkbox', 'aria-label':'Mark as read'}); cb.checked = done;
+  cb.addEventListener('change', () => { if (cb.checked) local.readDone[x.url] = todayStr(); else delete local.readDone[x.url]; save(); renderReads(); });
+  let host = ''; try { host = new URL(x.url).hostname.replace(/^www\./, ''); } catch (e) {}
+  const k = x.kind === 'architecture' ? 'big' : x.kind === 'workflow' ? 'incident' : 'small';
+  const tcls = {big:'t-big', incident:'t-inc', small:'t-sm'}[k];
+  return el('div', {class:'card bk k-' + k, style:'margin-bottom:10px'}, cb, el('div', {class:'bkbody'},
+    el('div', {class:'row'}, el('strong', {style: done ? 'text-decoration:line-through;opacity:.55' : '', text:x.title}),
+      x.kind ? el('span', {class:'tag ' + tcls, text:x.kind}) : null, x.skill ? el('span', {class:'chip', text:x.skill}) : null,
+      pri ? el('span', {class:'chip w', text:'skill gap · priority ' + pri}) : null),
+    el('div', {class:'mut small', text:host}), x.why ? el('div', {class:'small', text:x.why}) : null,
+    el('div', {style:'margin-top:8px'}, el('a', {href:x.url, target:'_blank', rel:'noopener', class:'small', style:'color:var(--ac);font-weight:700', text:'Open the link'}))));
+}
+function renderReads(){
+  $('r-n').value = String(local.rs.perDay); $('r-wk').checked = !!local.rs.weekdays;
+  const n = +local.rs.perDay || 5, q = orderedReads(), t = todayStr(), wk = !!local.rs.weekdays;
+  ['r-today', 'r-next', 'r-done'].forEach(id => $(id).textContent = '');
+  $('r-sum').textContent = readsQ.length ? q.length + ' unread links in the queue, enough for about ' + Math.ceil(q.length / n) + ' day' + (Math.ceil(q.length / n) === 1 ? '' : 's') + ' at ' + n + ' a day. Links on your skill gaps come first.' : 'No links yet. Tap Ask Claude for more links.';
+  const today = todaysReads(), dow = new Date().getDay(), off = wk && (dow === 0 || dow === 6);
+  $('r-today').append(el('h3', {style:'margin:6px 0 8px', text: off ? 'Next reads (weekend off)' : 'Today'}));
+  if (!today.length) $('r-today').append(el('div', {class:'card mut', text:'Nothing in the queue. Tap Ask Claude for more links.'}));
+  today.forEach(x => $('r-today').append(readCard(x)));
+  const used = new Set(today.map(x => x.url)), rest = q.filter(x => !used.has(x.url));
+  let d = t;
+  for (let i = 0; i < 3 && i * n < rest.length; i++){
+    d = nextDate(d, wk);
+    const part = rest.slice(i * n, (i + 1) * n);
+    const det = el('details', {class:'card', style:'margin-bottom:10px'}, el('summary', {text:d + ' · ' + part.length + ' link' + (part.length === 1 ? '' : 's')}));
+    part.forEach(x => det.append(el('div', {class:'small', style:'padding:5px 0'}, el('strong', {text:x.title}), el('span', {class:'mut', text:'  ' + (x.skill || '')}))));
+    $('r-next').append(det);
+  }
+  const doneL = readsQ.filter(x => validRead(x) && local.readDone[x.url]);
+  if (doneL.length){ const det = el('details', {class:'card'}, el('summary', {text:'Read so far (' + doneL.length + ')'})); doneL.forEach(x => det.append(el('div', {class:'small', style:'padding:4px 0'}, x.title))); $('r-done').append(det); }
+}
+$('r-n').addEventListener('change', () => { local.rs.perDay = +$('r-n').value; save(); renderReads(); });
+$('r-wk').addEventListener('change', () => { local.rs.weekdays = $('r-wk').checked; save(); renderReads(); });
+$('r-more').addEventListener('click', async () => {
+  const gaps = aggregate().rows.filter(r => r.lv < 4).sort((a, b) => b.pri - a.pri).slice(0, 8).map(r => r.name);
+  let saved = false;
+  try { const db = await claude.use('db'); if (db){ await db.collection('readreq').doc('q' + Date.now()).set({perDay: +local.rs.perDay, gaps, status: 'pending', at: Date.now()}); saved = true; } } catch (e) {}
+  try { const c = await claude.use('comments'); if (c){ c.openComposer({element: $('r-more')}); $('r-st').textContent = (saved ? 'Request saved. ' : '') + 'Queued. To run it right now, send any comment on the right (optional). Otherwise Claude picks it up within the hour.'; return; } } catch (e) {}
+  $('r-st').textContent = 'Could not reach Claude from here. Tell Claude in the chat to add more reading links.';
+});
+
+/* ---------- jobs ---------- */
+function fillJobForm(){ const j = local.jp || {}; ['name', 'phone', 'email', 'loc', 'roles'].forEach(k => { $('j-' + k).value = j[k] || ''; }); $('j-mode').value = j.mode || 'Any'; }
+function readJobForm(){ local.jp = {name: $('j-name').value.trim(), phone: $('j-phone').value.trim(), email: $('j-email').value.trim(), loc: $('j-loc').value.trim(), roles: $('j-roles').value.trim(), mode: $('j-mode').value}; }
+$('j-save').addEventListener('click', () => { readJobForm(); save(); $('j-st').textContent = 'Saved.'; });
+$('j-find').addEventListener('click', async () => {
+  readJobForm(); save();
+  if (!local.jp.roles){ $('j-st').textContent = 'Enter the roles to look for first.'; return; }
+  const gaps = aggregate().rows.slice(0, 12).map(r => r.name);
+  let saved = false;
+  try { const db = await claude.use('db'); if (db){ await db.collection('jobreq').doc('j' + Date.now()).set({roles: local.jp.roles, location: local.jp.loc, mode: local.jp.mode, topSkills: gaps, mySkills: String((local.me && local.me.knows) || '').slice(0, 600), status: 'pending', progress: [], at: Date.now()}); saved = true; } } catch (e) {}
+  try { const c = await claude.use('comments'); if (c){ c.openComposer({element: $('j-roles')}); $('j-st').textContent = (saved ? 'Search saved. ' : '') + 'Queued. To run it right now, send any comment on the right (optional). Otherwise Claude picks it up within the hour.'; return; } } catch (e) {}
+  $('j-st').textContent = 'Could not reach Claude from here. Tell Claude in the chat to find jobs.';
+});
+function scoreColor(s){ return s >= 75 ? 'var(--ok)' : s >= 50 ? 'var(--warn)' : 'var(--bad)'; }
+const JSTAT = [['new', 'New'], ['shortlisted', 'Shortlisted'], ['applied', 'Applied'], ['rejected', 'Not for me']];
+function renderJobs(){
+  const seg = $('j-seg'), box = $('jlist'); seg.textContent = ''; box.textContent = '';
+  const stOf = j => local.jobSt[j.id] || 'new';
+  const list = jobsL.filter(j => j.title && !local.jobHide[j.id]);
+  const FILT = [['all', 'All'], ['shortlisted', 'Shortlisted'], ['applied', 'Applied'], ['rejected', 'Not for me']];
+  FILT.forEach(([k, lab]) => {
+    const n = list.filter(j => k === 'all' ? stOf(j) !== 'rejected' : stOf(j) === k).length;
+    const b = el('button', {class:'tab sm2' + (local.jf === k ? ' on' : ''), text:lab + ' (' + n + ')'});
+    b.addEventListener('click', () => { local.jf = k; save(); renderJobs(); });
+    seg.append(b);
+  });
+  const vis = list.filter(j => local.jf === 'all' ? stOf(j) !== 'rejected' : stOf(j) === local.jf).sort((a, b) => (b.score || 0) - (a.score || 0));
+  if (!jobsL.length){ box.append(el('div', {class:'card mut', text:'No jobs yet. Fill in the job profile and tap Find and sort jobs. Claude will add the jobs here, best match first.'})); return; }
+  if (!vis.length){ box.append(el('div', {class:'card mut', text:'No jobs in this group.'})); return; }
+  vis.forEach(j => {
+    const sc = Math.round(+j.score || 0);
+    const sel = el('select', {'aria-label':'Status'}, JSTAT.map(([v, l]) => el('option', {value:v, text:l})));
+    sel.value = stOf(j); sel.addEventListener('change', () => { local.jobSt[j.id] = sel.value; save(); renderJobs(); });
+    const rbox = el('div', {hidden:'hidden'});
+    const rb = el('button', {class:'sm', text: local.resumes[j.id] ? 'View resume' : 'Craft resume for this job'});
+    rb.addEventListener('click', () => craftResume(j, rb, rbox));
+    const hide = sureBtn('Remove', () => { local.jobHide[j.id] = 1; save(); renderJobs(); });
+    box.append(el('div', {class:'card'}, el('div', {class:'row', style:'flex-wrap:nowrap;align-items:flex-start'},
+      el('div', {class:'avatar', style:'background:' + scoreColor(sc) + ';font-size:15px', title:'Match with your skills', text:String(sc)}),
+      el('div', {style:'min-width:0;flex:1'},
+        el('strong', {text:j.title}), el('div', {class:'small', text:[j.company, j.location, j.workMode, j.posted].filter(Boolean).join(' · ')}),
+        j.why ? el('div', {class:'small mut', style:'margin-top:4px', text:j.why}) : null,
+        el('div', null, (j.match || []).map(s => el('span', {class:'chip h', text:s})), (j.gaps || []).map(s => el('span', {class:'chip w', title:'Skill gap', text:s}))),
+        el('div', {class:'row', style:'margin-top:10px'}, sel, rb,
+          j.link && String(j.link).startsWith('https://') ? el('a', {href:j.link, target:'_blank', rel:'noopener', class:'small', style:'color:var(--ac);font-weight:700', text:'Open the job to apply'}) : null, hide),
+        rbox))));
+  });
+}
+async function craftResume(j, btn, box){
+  if (!box.hidden && box.textContent){ box.hidden = true; return; }
+  box.hidden = false;
+  const show1 = r => {
+    box.textContent = '';
+    box.append(el('div', {class:'opt'},
+      el('div', {class:'row'}, el('strong', {text:'Resume for ' + j.title}), el('span', {class:'badge ' + (r.score >= 75 ? 'b-ok' : 'b-no'), text:'Keyword match ' + Math.round(r.score) + '%'})),
+      el('div', {class:'small mut', text:'This score is an estimate of how many of the job\'s key skills the resume honestly supports. No resume can be guaranteed 99%, and applicant systems score differently.'}),
+      el('div', null, (r.matched || []).map(s => el('span', {class:'chip h', text:s})), (r.missing || []).map(s => el('span', {class:'chip w', title:'Not in your background, not added', text:s}))),
+      r.advice ? el('div', {class:'small', style:'margin:6px 0', text:r.advice}) : null,
+      el('pre', {class:'small', style:'white-space:pre-wrap;background:rgba(0,0,0,.25);border-radius:10px;padding:12px;max-height:420px;overflow:auto', text:r.text}),
+      (() => {
+        const cp = el('button', {class:'ghost sm', text:'Copy resume'}), dl = el('button', {class:'ghost sm', text:'Download .txt'}), rg = el('button', {class:'ghost sm', text:'Craft again'}), st = el('span', {class:'mut small'});
+        cp.addEventListener('click', async () => { try { await navigator.clipboard.writeText(r.text); st.textContent = 'Copied.'; } catch (e) { st.textContent = 'Copy blocked. Select the text and copy it.'; } });
+        dl.addEventListener('click', async () => { try { const d = await claude.use('downloads'); if (!d){ st.textContent = 'Download not available here. Use Copy.'; return; } await d.save({filename:('resume-' + (j.company || 'job') + '-' + j.title).replace(/[^A-Za-z0-9._-]+/g, '-').slice(0, 80) + '.txt', data:r.text}); st.textContent = 'Saved.'; } catch (e) { st.textContent = 'Download cancelled or blocked. Use Copy.'; } });
+        rg.addEventListener('click', () => { delete local.resumes[j.id]; save(); box.textContent = ''; craftResume(j, btn, box); });
+        return el('div', {class:'row', style:'margin-top:8px'}, cp, dl, rg, st);
+      })()));
+  };
+  if (local.resumes[j.id]){ show1(local.resumes[j.id]); return; }
+  const jp = local.jp || {}, me = local.me || {};
+  if (!jp.name && !me.job && !me.knows){ box.textContent = 'Fill in My job profile (name) and My skills first, so the resume uses your real details.'; return; }
+  btn.disabled = true; box.textContent = 'Writing the resume...';
+  try {
+    const ticked = Object.keys(local.tick).map(k => k.split('|')[1]).filter(Boolean).slice(0, 40).join('; ');
+    const out = await askJSON('You write one resume for one job. Use ONLY facts the candidate gave below. Never invent employers, dates, degrees, certifications, numbers or tools. Where a needed fact is missing (employer, dates, degree, project outcome) put a placeholder in square brackets for the candidate to fill. Do not add skills the candidate lacks: list them in "missing" instead.\n' +
+      'Candidate contact: name ' + (jp.name || '[Full name]') + ', phone ' + (jp.phone || '[Phone]') + ', email ' + (jp.email || '[Email]') + ', location ' + (jp.loc || '[Location]') + '.\n' +
+      'Candidate background. Job: ' + (me.job || '-') + '. What they do: ' + (me.does || '-') + '. What they know: ' + (me.knows || '-') + '. Goal: ' + (me.goal || '-') + '. Extra: ' + (me.about || '-') + '. Skills they have learned and ticked off: ' + (ticked || '-') + '.\n' +
+      'Job: ' + j.title + ' at ' + (j.company || '') + ', ' + (j.location || '') + '. Job summary: ' + (j.summary || j.why || '') + '. Skills the job asks for that the candidate matches: ' + (j.match || []).join(', ') + '. Skills the job asks for that the candidate lacks: ' + (j.gaps || []).join(', ') + '.\n' +
+      'Format: plain text, applicant-system friendly, standard headings (Summary, Skills, Experience, Projects, Education, Certifications), one page, contact line at the top, a 2 to 3 line summary aimed at this job, skills worded the way the job words them only where the candidate truly has them.\n' +
+      'Return ONLY JSON: {"resume":"the full resume text","keywordScore":0,"matched":[""],"missing":[""],"advice":"two sentences on what to fix or learn before applying"}. keywordScore is the honest percent of the job\'s key skills the resume supports. Do not inflate it.', box);
+    const r = {text:String(out.resume || ''), score:+out.keywordScore || 0, matched:(out.matched || []).map(String), missing:(out.missing || []).map(String), advice:String(out.advice || ''), at:Date.now()};
+    if (!r.text) throw new Error('No resume came back, try again.');
+    local.resumes[j.id] = r; save(); btn.textContent = 'View resume'; show1(r);
+  } catch (e) { box.textContent = 'Could not write the resume: ' + (e && e.message || e); }
+  finally { btn.disabled = false; }
+}
+
+refreshCount(); refreshBucketCount(); renderBanner(); show('profiles');
 </script>
 </body>
 </html>

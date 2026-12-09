@@ -33,3 +33,11 @@ Use when the user gives a profile link, or pastes a person's experience, and wan
 5. Deproject into three options: A) one big end-to-end project with phases, deliverable and hours; B) a troubleshooting project (realistic incident, how to break it, what to check with which tool, fix and prevention, postmortem and runbook); C) four to seven small projects of 2 to 6 hours.
 6. Say plainly when a profile is a poor match for the user's target role.
 7. After several profiles, rank the most requested skills, compare with the user's level, and propose one merged plan.
+
+## Daily reads (optional)
+
+When the user asks for reading material, pick links from the skills they still need (most requested across the analyzed profiles, weighted by their level). Prefer official guides and engineering blogs from large companies about architecture and workflow. Only give links you have checked exist, one line on why each helps, and let them choose how many links per day. Never invent a URL.
+
+## Job shortlist (optional)
+
+When the user gives target roles and a location, search job listings in the signed-in browser (read only), score each against their skills, and list best match first with matched and missing skills. Never submit an application and never enter their phone, email or password. If they want help applying, fill the form together and ask before the final submit. A resume you write uses only facts they gave you, uses placeholders for gaps, and states an honest keyword-match estimate, never a guaranteed score.
