@@ -1,28 +1,102 @@
 # Skill Guru
 
-Skill Guru turns the public work experience of people in the role you want into a plan you can act on. You give it a profile's Experience text, and it lists what that person works on, which tools they use and how deeply, then proposes practice projects so you can build the same knowledge.
+Skill Guru helps you learn from the people already working in the role you want. You give it the work experience of people in your target role. It lists what they do and which tools they use, and turns that into practice projects, a skill checklist, daily reading and a job shortlist.
 
-## How it works
+This repository is a Claude plugin marketplace with two plugins:
 
-0. **Find.** Give it a domain or job title, say whether you want MNCs or the best companies in that domain, the experience range, and how many profiles (10 to 20). It sorts the people it finds best match first and you pick which ones to analyze.
-1. **Scan.** It first reads a person's profile and their experience, role by role: the tasks they describe, the tools they use and how deeply (hands-on, working, mentioned).
-2. **Then two main things.**
-   - **Which skills and sections are most used.** After you review several profiles from the same domain, it ranks which skills, tools and areas come up most often in these kinds of companies, so you see what the market actually asks for and where you stand.
-   - **Really hands-on practice.** It deprojects what each person actually did into projects you can build: one big end-to-end project, a troubleshooting project built around a realistic incident, or several small projects of two to six hours. Difficulty is fitted to your own level, from beginner to pro.
+| | **skill-guru** (full) | **skill-guru-lite** |
+|---|---|---|
+| Where to get it | This GitHub repository | This GitHub repository and the Anthropic directory (when approved) |
+| Source of profiles | You paste text, or Claude reads LinkedIn pages in a browser where you are signed in | You paste text only |
+| Opens websites or browses | Yes, only after you allow it | Never |
+| Find profiles by domain, company type, experience | Yes | No |
+| Deproject into big, troubleshooting and small projects | Yes | Yes |
+| Skill ranking across profiles | Yes | Yes |
+| Dashboard (`app/skills-dashboard.html`): stars, project bucket, skill checklist, charts, daily reads, jobs, backup | Yes | No |
+| Job shortlist and resume help | Yes (no auto-apply) | No |
+| Permissions needed | Browser access, signed-in LinkedIn, optional Claude artifact | None |
 
-## What is new in 0.2.0
+Choose **skill-guru-lite** if you only want to paste text and get projects. Choose **skill-guru** if you want the full workflow.
 
-The companion dashboard is now a full Skills analyser: find profiles with filters and star them, a project bucket with reminders, a skill checklist tree with charts, duplicate-project detection, daily reads from big-company architecture and workflow write-ups, a job shortlist with an honest-score resume for each role, and backup by download, upload or clipboard. Contact details you type for resumes stay in your browser.
+## Install
 
-## First run: sign in and permissions
+### Option A: from GitHub (Claude Code)
 
-On first use the skill asks you to sign in to your own LinkedIn in the browser (it never asks for or types your password). It then lists what it will do and asks you to allow each item: open LinkedIn to search, read the experience page of each profile you pick, and save professional details only. It never messages, connects, follows or submits forms. It checks that you are signed in before it starts. If you decline the browser, you can paste the Experience text instead.
+1. Open Claude Code.
+2. Add this repository as a marketplace:
+   ```
+   /plugin marketplace add loverobusta/skill-guru
+   ```
+3. Install the plugin you want:
+   ```
+   /plugin install skill-guru@skill-guru
+   ```
+   or the paste-only version:
+   ```
+   /plugin install skill-guru-lite@skill-guru
+   ```
+4. Restart or reload plugins if Claude Code asks, then say: "Use Skill Guru to find profiles for DevOps engineers".
 
-## What is inside
+### Option B: from the Claude plugin marketplace (directory)
 
-- `skills/linkedin-profile-deprojector`: the skill that does the analysis in chat.
-- The companion dashboard page lives outside this plugin, in the repository folder `app/skills-dashboard.html`. Open it as a Claude artifact. All data stays in your own browser.
+Skill Guru Lite is submitted to Anthropic's plugin directory. Once it is approved:
+
+1. In Claude, open **Plugins** and browse or search for **Skill Guru Lite**.
+2. Select it and choose **Install**.
+3. Start a chat and paste someone's experience text.
+
+The full Skill Guru plugin is not in the directory, because the directory does not list plugins whose main purpose is collecting a platform's content. Install it from GitHub (Option A).
+
+### Option C: the dashboard (full version only)
+
+The dashboard is a single file, `app/skills-dashboard.html`. To use it, ask Claude: "Publish app/skills-dashboard.html from loverobusta/skill-guru as a private Claude artifact." It stays private to you until you change its sharing.
+
+## Permissions
+
+**Skill Guru Lite** needs none. It reads only the text you paste into the chat.
+
+**Skill Guru** asks first, every session, before it does anything. It will:
+
+1. Ask you to sign in to your own LinkedIn in the browser. It never types or asks for your password.
+2. List what it will do and ask you to allow each item:
+   - open LinkedIn and search for people (read only)
+   - open each profile you choose and read its experience page
+   - save professional details only (roles, tasks, tools), never contact details
+3. Check that you are signed in before it starts. If you decline the browser, you can paste text instead.
+4. Never message people, send connection requests, like, follow or submit forms. It never submits a job application and never types your phone, email or password for you.
+
+The dashboard uses these Claude artifact capabilities: Claude in the page (for analysis and resumes), storage (your profiles, stars, bucket, reads and jobs), downloads (backup file) and the comment box (an optional way to run a queued request right away). Your phone and email for resumes stay in your browser.
+
+Respect LinkedIn's terms and your local rules. Read profiles at a human pace.
+
+## What you get: every function
+
+### In both plugins (the skill)
+
+- **Experience to tasks and tools.** For each role it lists the tasks, in the person's own words, and the tools.
+- **Skills with depth.** Each skill is tagged hands-on, working, mentioned or inferred, with an evidence line. It does not invent tools that are not in the text.
+- **Projects fitted to your level.** It asks your job, what you know, your goal and level. Beginners get projects ordered beginner to advanced. Advanced users get production-grade ones (scale, security, cost, reliability).
+- **Three kinds of projects.** A) One big end-to-end project with phases, a deliverable and hours. B) A troubleshooting project: a realistic incident, how to break it, what to check with which tool, the fix and prevention, a postmortem and runbook. C) Four to seven small projects of 2 to 6 hours.
+- **Honest match check.** It says plainly when a profile is a poor match for your target role.
+- **Merged plan.** After several profiles it ranks the most requested skills, compares them with your level and proposes one plan.
+
+### Only in Skill Guru (full)
+
+- **Find profiles.** Give a domain or job title, company type (MNC, large tech, well-set startups), experience range, minimum followers (when shown) and how many profiles. It searches, applies reject rules (profiles with only job titles and no task descriptions, and profiles whose older roles do not match the role), and shows a ranked list. A live progress panel shows what it is doing.
+- **Star profiles.** Star the ones you like and filter the list by star.
+- **Add profile.** Paste experience text, or give a link for Claude to read.
+- **Shortlisted profiles.** Open a profile, see roles, tasks and skills, delete it, or deproject it into projects with one click.
+- **Project bucket.** Add any project to a bucket, filter by type (small, big, troubleshooting), sort, reorder, tick done, set a start date and a reminder. A banner tells you when a project is due. Projects that repeat another profile's project are tagged "same kind of project, less worth doing".
+- **Skill Guru dashboard.** Charts of the most requested skills (heat map, donut and rings), your score for each skill and a "go deeper" explanation. A skill checklist tree groups main skills (AWS, Kubernetes and so on) with specific sub-skills (for example "S3 bucket versioning and lifecycle rules"). A main skill is ticked when all its sub-skills are ticked. You can delete skills you do not want.
+- **Daily reads.** A schedule of links to architecture write-ups, workflows and official guides from big companies, ordered by your biggest skill gaps. You choose 3, 5, 8 or 10 links a day and whether to skip weekends. Tick each one off. You can ask Claude for more links.
+- **Jobs.** Save a job profile (name, phone, email, location, roles, work mode). Claude searches job listings, scores each against your skills and lists the best match first with matched and missing skills. Set a status for each job (shortlisted, applied, not for me). **Craft resume** writes a resume for that role from your real facts only and gives an honest keyword-match estimate with missing keywords. It cannot promise a perfect score. You apply yourself. Skill Guru never submits an application.
+- **Backup.** Download your data, upload it to restore, or copy and paste it through the clipboard.
+- **Queued requests.** Press a button and the request is saved. Claude picks it up on its next check, or at once if you send any comment in the box on the right.
 
 ## Privacy
 
-Only professional information is kept. Nothing is sent anywhere by this plugin. Respect the rules of the site you copy profile text from.
+Only professional information is kept. Nothing is sent anywhere by the plugins themselves. See [PRIVACY.md](PRIVACY.md).
+
+## License
+
+MIT
