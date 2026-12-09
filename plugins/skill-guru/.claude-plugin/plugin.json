@@ -1,7 +1,7 @@
 {
   "name": "skill-guru",
   "displayName": "Skill Guru",
-  "version": "0.2.2",
+  "version": "0.3.0",
   "description": "Read the experience of people in a target role, list their tools and tasks, and propose projects (big, troubleshooting, small) fitted to your own level.",
   "author": {
     "name": "loverobusta"

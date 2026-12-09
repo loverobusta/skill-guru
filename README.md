@@ -100,3 +100,7 @@ Only professional information is kept. Nothing is sent anywhere by the plugins t
 ## License
 
 MIT
+
+## Build the whole app from a prompt
+
+Paste the contents of [PROMPT.md](PROMPT.md) into a Claude chat that can publish artifacts, and Claude builds Skill Guru for you as a private page. Installing the `skill-guru` plugin also adds the same instructions as the `build-skill-guru-app` skill, so you can just say "build the Skill Guru app". The ready-made page is in [app/skills-dashboard.html](app/skills-dashboard.html) if you want to start from it.
