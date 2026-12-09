@@ -946,9 +946,20 @@ $('f-go').addEventListener('click', async () => {
   try { const c = await claude.use('comments'); if (c){ c.openComposer({element: $('f-title')}); $('f-status').textContent = (saved ? 'Search saved. ' : '') + 'Queued. To run it right now, send any comment on the right (optional). Otherwise Claude picks it up within the hour.'; return; } } catch (e) {}
   $('f-status').textContent = 'Could not reach Claude from here. Tell Claude in the chat what to search.';
 });
+const slugOf = u => { const m = String(u || '').toLowerCase().match(/linkedin\.com\/in\/([^\/?#]+)/); return m ? decodeURIComponent(m[1]) : ''; };
+const nameKey = n => String(n || '').toLowerCase().replace(/[^a-z]/g, '');
+const queuedC = new Set();
+function addedAlready(c){
+  if (queuedC.has(c.id)) return true;
+  const sl = slugOf(c.link), nk = nameKey(c.person);
+  return all().some(p => (sl && slugOf(p.link) === sl) || (nk && nameKey(p.person || p.name || p.label) === nk) || p.id === c.id || p.id === 'p-' + c.id);
+}
 function renderCands(){
-  const box = $('f-list'); box.textContent = ''; $('f-res').hidden = !cands.length;
-  cands.forEach(c => {
+  const box = $('f-list'); box.textContent = '';
+  const shown = cands.filter(c => !addedAlready(c)); const hid = cands.length - shown.length;
+  $('f-res').hidden = !shown.length;
+  if (hid && shown.length) box.append(el('p', {class:'small mut', text:hid + ' already in Shortlisted profiles are hidden here.'}));
+  shown.forEach(c => {
     const cb = el('input', {type:'checkbox', style:'width:auto;margin-top:6px', 'aria-label':'Pick ' + (c.person || 'profile')}); cb.checked = picked.has(c.id);
     cb.addEventListener('change', () => { if (cb.checked) picked.add(c.id); else picked.delete(c.id); });
     box.append(el('div', {class:'opt', style:'display:flex;gap:12px;align-items:flex-start'}, cb,
@@ -968,6 +979,7 @@ $('f-pick').addEventListener('click', async () => {
   setTimeout(() => { $('f-pick').disabled = false; }, 15000);
   let n = 0;
   try { const db = await claude.use('db'); if (db){ for (const c of sel){ await db.collection('requests').doc('rq' + btoa(unescape(encodeURIComponent(c.link || c.id))).replace(/[^A-Za-z0-9]/g, '').slice(-40)).set({person: c.person || '', label: [c.company, c.headline].filter(Boolean).join(', '), link: c.link || '', status: 'pending', at: Date.now()}); n++; } } } catch (e) {}
+  if (n){ sel.forEach(c => { queuedC.add(c.id); picked.delete(c.id); }); renderCands(); }
   try { const c = await claude.use('comments'); if (c){ c.openComposer({element: $('f-pick')}); $('f-pstatus').textContent = n + ' queued. To run now, send any comment on the right (optional); otherwise Claude picks it up within the hour. Profiles appear under Shortlisted profiles; click Deproject on each.'; return; } } catch (e) {}
   $('f-pstatus').textContent = 'Could not reach Claude from here.';
 });
@@ -1028,7 +1040,7 @@ function queueSync(){
     const db = await claude.use('db'); if (!db) return;
     db.collection('profiles').onSnapshot(snap => {
       remote = snap.docs.map(d => Object.assign({id: d.id}, d.data()));
-      refreshCount();
+      refreshCount(); renderCands();
       if (!$('v-profiles').hidden) renderProfiles();
       if (!$('v-agg').hidden) renderDash();
     });
