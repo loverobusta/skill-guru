@@ -1,11 +1,18 @@
 {
   "name": "skill-guru",
-  "owner": { "name": "loverobusta" },
+  "owner": {
+    "name": "loverobusta"
+  },
   "plugins": [
     {
       "name": "skill-guru",
       "source": "./plugins/skills-mapper",
       "description": "Turn the LinkedIn experience of people in your target role into skills, gaps and practice projects."
+    },
+    {
+      "name": "skill-guru-lite",
+      "source": "./plugins/skill-guru-lite",
+      "description": "Paste someone's work experience, get their tools and tasks plus practice projects fitted to your level."
     }
   ]
 }

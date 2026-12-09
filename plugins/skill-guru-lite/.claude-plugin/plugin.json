@@ -1,0 +1,21 @@
+{
+  "name": "skill-guru-lite",
+  "displayName": "Skill Guru Lite",
+  "version": "0.1.0",
+  "description": "Paste the work experience of someone in your target role and get their tools and tasks listed, then practice projects (big, troubleshooting, small) fitted to your level.",
+  "author": {
+    "name": "loverobusta"
+  },
+  "license": "MIT",
+  "keywords": [
+    "career",
+    "skills",
+    "devops",
+    "projects"
+  ],
+  "icon": ".claude-plugin/icon.png",
+  "privacyPolicyUrl": "https://github.com/loverobusta/skills-mapper-plugin/blob/main/PRIVACY.md",
+  "supportUrl": "https://github.com/loverobusta/skills-mapper-plugin/issues",
+  "homepage": "https://github.com/loverobusta/skills-mapper-plugin",
+  "repository": "https://github.com/loverobusta/skills-mapper-plugin"
+}
