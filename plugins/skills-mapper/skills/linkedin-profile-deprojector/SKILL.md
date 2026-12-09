@@ -5,6 +5,10 @@ description: Read a person's LinkedIn experience (pasted text or opened in a bro
 
 # Profile to projects
 
+## Step 0: find the profiles (when the user has no links yet)
+
+Ask the user: the domain or job title, whether the people should come from MNCs or the best companies in that domain (or any company), the experience range, and how many profiles they want (suggest 10 to 20). Search for matching people, sort them best match first (company strength, relevance of the title, experience), show the sorted list and let the user pick which ones to analyze. Only then analyze and deproject the picked profiles, a few at a time. Reading many pages in a row can trigger site limits, so go at a human pace.
+
 Use when the user gives a profile link, or pastes a person's experience, and wants to know what that person works on and how to build the same knowledge.
 
 1. If you have a browser tool and the user is signed in, open `<profile url>/details/experience/` and read the page text. If LinkedIn shows a login wall or blocks the page, say so and ask the user to paste the Experience text. Do not work around it.

@@ -4,6 +4,7 @@ Skills Mapper turns the public work experience of people in the role you want in
 
 ## How it works
 
+0. **Find.** Give it a domain or job title, say whether you want MNCs or the best companies in that domain, the experience range, and how many profiles (10 to 20). It sorts the people it finds best match first and you pick which ones to analyze.
 1. **Scan.** It first reads a person's profile and their experience, role by role: the tasks they describe, the tools they use and how deeply (hands-on, working, mentioned).
 2. **Then two main things.**
    - **Which skills and sections are most used.** After you review several profiles from the same domain, it ranks which skills, tools and areas come up most often in these kinds of companies, so you see what the market actually asks for and where you stand.
