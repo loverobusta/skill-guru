@@ -1,7 +1,7 @@
 {
   "name": "skill-guru",
   "displayName": "Skill Guru",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Read the experience of people in a target role, list their tools and tasks, and propose projects (big, troubleshooting, small) fitted to your own level.",
   "author": {
     "name": "loverobusta"
@@ -15,8 +15,8 @@
     "projects"
   ],
   "icon": ".claude-plugin/icon.png",
-  "privacyPolicyUrl": "https://github.com/loverobusta/skills-mapper-plugin/blob/main/PRIVACY.md",
-  "supportUrl": "https://github.com/loverobusta/skills-mapper-plugin/issues",
-  "homepage": "https://github.com/loverobusta/skills-mapper-plugin",
-  "repository": "https://github.com/loverobusta/skills-mapper-plugin"
+  "privacyPolicyUrl": "https://github.com/loverobusta/skill-guru/blob/main/PRIVACY.md",
+  "supportUrl": "https://github.com/loverobusta/skill-guru/issues",
+  "homepage": "https://github.com/loverobusta/skill-guru",
+  "repository": "https://github.com/loverobusta/skill-guru"
 }
