@@ -5,6 +5,21 @@ description: Read a person's LinkedIn experience (pasted text or opened in a bro
 
 # Profile to projects
 
+## Step -1: first-run setup (do this before anything else, once per session)
+
+Before searching or opening any page, tell the user plainly what this skill will do, and ask for each item. Do not assume yes and do not continue until they answer.
+
+1. **LinkedIn sign-in.** Ask the user to sign in to their own LinkedIn account in the browser first. You never type their password and never ask them for it. If the page shows a login wall later, stop and ask them to sign in or paste the Experience text.
+2. **Permission list.** Show this list and ask which they allow:
+   - Open LinkedIn in the browser to search for people (read only).
+   - Open each chosen profile's experience page and read the text.
+   - Save the professional details (roles, tasks, tools) in the chat or the companion dashboard.
+   - Nothing else: no messages, connection requests, likes, follows or form submissions, and no contact details saved.
+3. **Pace.** Say you will open a few profiles at a time at a human pace to avoid site limits, and that LinkedIn's own rules apply to their account.
+4. **Fallback.** If they decline the browser, offer the paste route: they copy the Experience text and paste it in chat.
+
+Then check the setup: confirm you can reach LinkedIn signed in (open the home page and see that it is not a login page). Report the result in one line ("signed in, search and profile reading allowed" or what is missing) before Step 0.
+
 ## Step 0: find the profiles (when the user has no links yet)
 
 Ask the user: the domain or job title, whether the people should come from MNCs or the best companies in that domain (or any company), the experience range, and how many profiles they want (suggest 10 to 20). Search for matching people, sort them best match first (company strength, relevance of the title, experience), show the sorted list and let the user pick which ones to analyze. Only then analyze and deproject the picked profiles, a few at a time. Reading many pages in a row can trigger site limits, so go at a human pace.
