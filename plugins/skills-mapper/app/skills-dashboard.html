@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Skills Mapper Dashboard</title>
+<meta name="claude:search" content="A personal skills dashboard. It reads the work experience of people in similar job roles, deprojects it into practice projects (one big, one troubleshooting, several small), ranks the most requested skills across all profiles, and tracks what you know and plan to learn with scores and a learn-next list. Dark dashboard style, like a skills-gap tracker.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{--bg:#0f1218;--card:#171c26;--card2:#1d2431;--line:#2a3344;--tx:#e6eaf2;--mut:#8f9bb3;--ac:#6ea8fe;--ok:#4cc38a;--warn:#f0b35a;--bad:#ef6f6f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:24px 16px 80px}
+h1{font-size:24px;margin:0 0 4px}h2{font-size:18px;margin:0 0 10px}h3{font-size:15px;margin:14px 0 6px}
+.sub{color:var(--mut);margin:0 0 14px}
+.flow{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:18px;font-size:13px}
+.flow span{padding:4px 10px;border-radius:14px;background:var(--card2);border:1px solid var(--line)}
+.flow i{color:var(--mut);font-style:normal}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
+label{display:block;font-size:12px;color:var(--mut);margin:10px 0 4px;text-transform:uppercase;letter-spacing:.05em}
+input,textarea,select{width:100%;background:var(--bg);color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:9px 10px;font:inherit}
+select{width:auto;padding:5px 8px}
+textarea{min-height:130px;resize:vertical}
+button{background:var(--ac);color:#08111f;border:0;border-radius:8px;padding:9px 14px;font:inherit;font-weight:600;cursor:pointer}
+button.ghost{background:transparent;color:var(--tx);border:1px solid var(--line);font-weight:500}
+button.sm{padding:4px 10px;font-size:13px}
+button.go2{background:var(--ok)}
+button:disabled{opacity:.5;cursor:wait}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}
+.tile b{display:block;font-size:24px}.tile span{color:var(--mut);font-size:12px}
+@media(max-width:700px){.grid2{grid-template-columns:1fr}}
+.tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.tab{padding:7px 14px;border-radius:20px;border:1px solid var(--line);background:transparent;color:var(--mut);font-weight:500}
+.tab.on{background:var(--card2);color:var(--tx);border-color:var(--ac)}
+.chip{display:inline-block;padding:2px 9px;border-radius:12px;font-size:12px;margin:2px 4px 2px 0;border:1px solid var(--line);background:var(--card2)}
+.chip.h{border-color:var(--ok);color:var(--ok)}.chip.w{border-color:var(--warn);color:var(--warn)}.chip.m{color:var(--mut)}
+.mut{color:var(--mut)}.small{font-size:13px}
+.note{background:#1a2233;border:1px solid #2c3a57;border-radius:8px;padding:10px 12px;font-size:13px;color:#b9c6e0;margin-bottom:6px}
+.err{color:var(--bad);font-size:13px;margin-top:8px}
+.bar{height:8px;border-radius:4px;background:var(--card2);overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--ac)}
+.bar.g>i{background:var(--ok)}
+.opt{border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--card2);margin-top:10px}
+.opt h4{margin:0 0 4px;font-size:14px}
+.tag{font-size:11px;padding:1px 8px;border-radius:10px;margin-right:6px;text-transform:uppercase;letter-spacing:.05em}
+.t-big{background:#1d3a66;color:#9cc4ff}.t-inc{background:#4a2530;color:#ff9aa6}.t-sm{background:#1f3d33;color:#8fe0b8}
+ul{margin:4px 0 4px 18px;padding:0}
+details{margin-top:8px}summary{cursor:pointer;color:var(--ac)}
+.head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.step{display:flex;gap:10px;align-items:center;margin:14px 0 2px}
+.step b{width:24px;height:24px;border-radius:50%;background:var(--ac);color:#08111f;display:inline-flex;align-items:center;justify-content:center;font-size:13px}
+.step span{font-weight:600}
+.dep{border:1px dashed var(--ok);border-radius:10px;padding:12px;margin-top:14px}
+.ans{white-space:pre-wrap;margin-top:10px;background:var(--card2);border-radius:8px;padding:10px;font-size:14px}
+.prow{cursor:pointer;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.prow:hover{border-color:var(--ac)}
+.badge{font-size:12px;padding:2px 10px;border-radius:10px}
+.b-ok{background:#1f3d33;color:#8fe0b8}.b-no{background:#3a3020;color:var(--warn)}
+.skrow{display:grid;grid-template-columns:minmax(120px,1.2fr) minmax(100px,1.4fr) 56px 150px 64px 90px;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
+.skhead{color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid var(--line)}
+@media(max-width:760px){.skrow{grid-template-columns:1fr 1fr}.skhead{display:none}}
+.pri{font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Skills Dashboard</h1>
+  <p class="sub">Your personal skills-up tool, built from the experience of people in the roles you want.</p>
+
+  <div class="tabs" id="tabs">
+    <button class="tab on" data-t="add">New profile</button>
+    <button class="tab" data-t="profiles">Profiles <span id="cnt"></span></button>
+    <button class="tab" data-t="me">My skills</button>
+    <button class="tab" data-t="agg">Skills dashboard</button>
+    <button class="tab" data-t="data">Backup</button>
+  </div>
+
+  <section id="v-add">
+    <div class="card">
+      <div class="step" style="margin-top:0"><b>1</b><span>Company and job role</span></div>
+      <div class="grid2">
+        <div><label>Label: company name and job role</label><input id="label" placeholder="e.g. Acme Corp, Senior MLOps Engineer"></div>
+        <div><label>Person name (optional, read from the profile if empty)</label><input id="person" placeholder="e.g. Asha Verma"></div>
+        <div><label>LinkedIn profile link</label><input id="link" placeholder="https://www.linkedin.com/in/..."></div>
+      </div>
+
+      <div class="step"><b>2</b><span>Get their experience</span></div>
+      <div class="note">Open the person's LinkedIn profile yourself, copy their Experience section (what they wrote about their roles) and paste it in the box below. Only professional information is kept, and everything stays in your own browser.</div>
+
+      <label>Ask Claude or give instructions (paste experience text here too)</label>
+      <textarea id="text" placeholder="Paste the experience here, or write an instruction, e.g. 'focus on monitoring and troubleshooting, ignore sales roles'"></textarea>
+
+      <div class="step"><b>3</b><span>Analyze</span></div>
+      <div class="row"><button id="go">Analyze experience</button><span id="status" class="mut small"></span></div>
+      <div id="err" class="err"></div>
+    </div>
+  </section>
+
+  <section id="v-profiles" hidden><div id="plist"></div></section>
+
+  <section id="v-me" hidden>
+    <div class="card">
+      <h2>My skills and work</h2>
+      <p class="mut small" style="margin-top:0">Tell Claude about your own work. It is saved and used every time you deproject a profile, so the projects fit your job and level: beginners get projects that grow from beginner to advanced, advanced people get production-grade ones.</p>
+      <div class="grid2">
+        <div><label>My job / role</label><input id="me-job" placeholder="e.g. DevOps Engineer"></div>
+        <div><label>My level</label><select id="me-level" style="width:100%"><option value="auto">Let Claude judge from what I write</option><option value="beginner">Beginner</option><option value="intermediate">Intermediate</option><option value="advanced">Advanced</option><option value="pro">Pro</option></select></div>
+      </div>
+      <label>What I do day to day</label><textarea id="me-does" style="min-height:90px" placeholder="What you work on, on which systems, what you troubleshoot"></textarea>
+      <label>What I know (tools, cloud, languages)</label><textarea id="me-knows" style="min-height:90px" placeholder="e.g. AWS EC2, RDS, S3, Terraform, GitHub Actions. Weak: Kubernetes"></textarea>
+      <label>My goal</label><input id="me-goal" placeholder="e.g. GenAI platform / LLMOps role at an MNC">
+      <label>Anything else Claude should know</label><textarea id="me-about" style="min-height:70px" placeholder="Time per day, budget, what you already built"></textarea>
+      <div class="row" style="margin-top:12px"><button id="me-save">Save my skills</button><span id="me-status" class="mut small"></span></div>
+    </div>
+  </section>
+
+  <section id="v-agg" hidden>
+    <div class="tiles" id="tiles"></div>
+    <div class="card">
+      <h2>Learn next</h2>
+      <p class="mut small" style="margin-top:0">Highest priority = in demand across profiles and you are not there yet.</p>
+      <div id="next"></div>
+    </div>
+    <div class="card">
+      <h2>Advice from the analysis</h2>
+      <p class="mut small" style="margin-top:0">Claude reads the demand across all profiles and your scores, then tells you what is most requested, what is discussed more, and what to do next.</p>
+      <div class="row"><button id="advise">Analyze my skills and advise</button><span id="advstatus" class="mut small"></span></div>
+      <div id="advout" class="ans" hidden></div>
+    </div>
+    <div class="card">
+      <h2>Skills across profiles</h2>
+      <p class="mut small" style="margin-top:0">Demand = share of profiles that use the skill (● = at least one person uses it hands-on). Set your own level: 0 not started, 1 heard of it, 2 learning, 3 can do with help, 4 can do alone, 5 can teach. Priority = demand × how far you are from 5.</p>
+      <div class="skrow skhead"><div>Skill</div><div>Demand</div><div>Profiles</div><div>Your level</div><div>Priority</div><div></div></div>
+      <div id="agg"></div>
+    </div>
+  </section>
+
+  <section id="v-data" hidden>
+    <div class="card">
+      <h2>Backup</h2>
+      <p class="mut small" style="margin-top:0">Everything here is saved in this browser only and is not shared with anyone. Copy the data to keep a backup.</p>
+      <div class="row"><button id="copy" class="ghost">Copy all data</button><span id="copied" class="mut small"></span></div>
+      <label>Restore: paste data JSON</label>
+      <textarea id="imp" style="min-height:90px"></textarea>
+      <div class="row" style="margin-top:8px"><button id="restore" class="ghost">Restore</button></div>
+    </div>
+  </section>
+</div>
+
+<script>
+const SEED = [];
+const LS = 'profmap.v1';
+let local = {added: [], removed: [], proj: {}, lv: {}, depth: {}};
+try { const r = localStorage.getItem(LS); if (r) local = Object.assign(local, JSON.parse(r)); } catch (e) {}
+function save(){ try { localStorage.setItem(LS, JSON.stringify(local)); } catch (e) {} }
+let remote = [];
+function all(){ return SEED.concat(remote).filter(p => !local.removed.includes(p.id)).concat(local.added); }
+function projOf(p){ return (p.projects && (p.projects.big || p.projects.incident || (p.projects.small || []).length)) ? p.projects : (local.proj[p.id] || null); }
+let openId = null;
+
+const $ = id => document.getElementById(id);
+function el(tag, props, ...kids){
+  const e = document.createElement(tag);
+  if (props) for (const k in props){ if (k === 'class') e.className = props[k]; else if (k === 'text') e.textContent = props[k]; else e.setAttribute(k, props[k]); }
+  for (const c of kids.flat()){ if (c == null) continue; e.append(c.nodeType ? c : document.createTextNode(String(c))); }
+  return e;
+}
+function show(t){
+  document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.t === t));
+  ['add','profiles','me','agg','data'].forEach(x => $('v-' + x).hidden = x !== t);
+  if (t === 'profiles') renderProfiles();
+  if (t === 'agg') renderDash();
+}
+$('tabs').addEventListener('click', e => { const b = e.target.closest('.tab'); if (b){ if (b.dataset.t === 'profiles') openId = null; show(b.dataset.t); } });
+
+// Model: Opus 5.5, medium effort
+const MODEL = {model:'claude-opus-5-5', effort:'medium'};
+async function askRaw(prompt, st, onText){
+  const sample = await claude.use('sample');
+  if (!sample) throw new Error('Claude is not available in this view.');
+  return sample(prompt, Object.assign({cache:false, onText: x => { if (st) st.textContent = 'Working... ' + x.text.length + ' characters'; if (onText) onText(x.text); }}, MODEL));
+}
+async function askJSON(prompt, st){
+  const r = await askRaw(prompt, st);
+  const m = String(r.text).match(/\{[\s\S]*\}/); if (!m) throw new Error('No data came back, try again.');
+  return JSON.parse(m[0]);
+}
+
+const LEARNER = 'The learner is a DevOps engineer, strong in CI/CD and DevOps tooling, main cloud AWS, weak in Kubernetes, targeting MNC DevSecMLOps / LLMOps / AI infrastructure roles. ';
+const RULES = 'Use only professional information. Never output contact details, addresses, age, family or other personal data. Do not invent tools not present in the text; if only implied, set depth to "inferred". ';
+const ANALYZE = `You analyze the work experience of a person in a job role (pasted text) and extract what they do. The user may also include an instruction; follow it. ` + RULES + `
+Keep the person's own wording and numbers in tasks.
+Return ONLY JSON:
+{"person":"the person's name as shown on the profile, empty if unknown","name":"company + role label","role":"","company":"","level":"junior|mid|senior|lead|unknown",
+ "summary":"2 sentences on what this person does day to day",
+ "responsibilities":["..."],
+ "experience":[{"title":"","company":"","period":"","tasks":["detailed task, one per item"],"tools":["tools in this role"]}],
+ "skills":[{"name":"Prometheus","category":"Observability|Kubernetes|Cloud|IaC|CI/CD|MLOps|LLMOps|Security|Data|Programming|Other","depth":"hands-on|working|mentioned|inferred","evidence":"short quote or reason"}]}
+Use consistent canonical skill names (Prometheus, Grafana, Terraform, MLflow, Kubernetes).`;
+const DEPROJECT = `You turn a person's job experience into practice projects so a learner can gain the same knowledge. ` + LEARNER + `Projects must be buildable at home cheaply (kind/minikube, free tiers, small AWS spend) and portfolio-worthy. Be concrete: name tools, dashboards, alerts, commands.
+Return ONLY JSON:
+{"big":{"title":"","goal":"one end-to-end project covering most of the experience","stack":[""],"phases":["phase 1 ..."],"covers":["skill names"],"deliverable":"what to show on GitHub/LinkedIn","hours":0},
+ "incident":{"title":"","scenario":"a realistic production incident, based on the troubleshooting this person describes","break_it":["how to break the system"],"diagnose":["what to check with which tool"],"fix_and_prevent":[""],"covers":["skill names"],"deliverable":"postmortem + runbook","hours":0},
+ "small":[{"title":"","outcome":"","level":"beginner|intermediate|advanced|pro","covers":["skill names"],"hours":0}]}
+Also add a "level" field (beginner|intermediate|advanced|pro) to big and incident. Fit every project to the learner's background and level given above.
+Give 4 to 7 small projects of 2 to 6 hours each.`;
+
+function normalize(o){
+  o = o || {};
+  return {
+    id: 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2,5),
+    person: String(o.person || ''), name: String(o.name || o.role || 'Profile'), role: String(o.role || ''), company: String(o.company || ''),
+    level: String(o.level || 'unknown'), summary: String(o.summary || ''),
+    responsibilities: (o.responsibilities || []).map(String),
+    experience: (o.experience || []).map(x => ({title:String(x.title||''), company:String(x.company||''), period:String(x.period||''), tasks:(x.tasks||[]).map(String), tools:(x.tools||[]).map(String)})),
+    skills: (o.skills || []).map(s => ({name:String(s.name||''), category:String(s.category||'Other'), depth:String(s.depth||'mentioned'), evidence:String(s.evidence||'')})).filter(s => s.name),
+    raw: '', link: '', projects: null
+  };
+}
+
+$('go').addEventListener('click', async () => {
+  const text = $('text').value.trim(), lab = $('label').value.trim();
+  $('err').textContent = '';
+  if (text.length < 60){ $('err').textContent = 'Paste the experience text in the box first, or use the scrape button in step 2.'; return; }
+  $('go').disabled = true; $('status').textContent = 'Reading experience with Claude...';
+  try {
+    const out = await askJSON(ANALYZE + '\n\nLABEL: ' + lab + '\n\nTEXT AND INSTRUCTIONS:\n' + text.slice(0, 14000), $('status'));
+    const p = normalize(out);
+    p.raw = text.slice(0, 14000);
+    const l = $('link').value.trim(); p.link = l.startsWith('https://') ? l : '';
+    if (lab) p.name = lab;
+    if ($('person').value.trim()) p.person = $('person').value.trim();
+    local.added.unshift(p); save();
+    $('text').value = ''; $('link').value = ''; $('label').value = ''; $('person').value = ''; $('status').textContent = '';
+    refreshCount(); openId = p.id; show('profiles');
+  } catch (e) {
+    $('err').textContent = 'Could not analyze: ' + (e && e.message || e);
+    $('status').textContent = '';
+  } finally { $('go').disabled = false; }
+});
+
+// Rendering helpers
+function depthClass(d){ return d === 'hands-on' ? 'h' : d === 'working' ? 'w' : 'm'; }
+function list(items){ return el('ul', null, (items || []).map(i => el('li', {text: typeof i === 'string' ? i : JSON.stringify(i)}))); }
+function chips(a){ return (a || []).map(x => el('span', {class:'chip', text:x})); }
+
+function projectsBlock(pr){
+  const box = el('div');
+  if (pr.big){
+    box.append(el('div', {class:'opt'},
+      el('h4', null, el('span', {class:'tag t-big', text:'Option A'}), 'One big project: ' + (pr.big.title || '')),
+      el('div', {class:'small', text: pr.big.goal || ''}),
+      pr.big.stack ? el('div', null, chips(pr.big.stack)) : null,
+      el('h3', {text:'Phases'}), list(pr.big.phases),
+      el('div', {class:'small mut', text:'Covers: ' + (pr.big.covers || []).join(', ')}),
+      el('div', {class:'small'}, 'Show: ' + (pr.big.deliverable || '') + (pr.big.level ? ' · ' + pr.big.level : '') + (pr.big.hours ? ' · about ' + pr.big.hours + ' h' : ''))));
+  }
+  if (pr.incident){
+    const i = pr.incident;
+    box.append(el('div', {class:'opt'},
+      el('h4', null, el('span', {class:'tag t-inc', text:'Option B'}), 'Troubleshooting project: ' + (i.title || '')),
+      el('div', {class:'small', text: i.scenario || ''}),
+      el('h3', {text:'Break it'}), list(i.break_it),
+      el('h3', {text:'Diagnose'}), list(i.diagnose),
+      el('h3', {text:'Fix and prevent'}), list(i.fix_and_prevent),
+      el('div', {class:'small mut', text:'Covers: ' + (i.covers || []).join(', ')}),
+      el('div', {class:'small'}, 'Show: ' + (i.deliverable || '') + (i.hours ? ' · about ' + i.hours + ' h' : ''))));
+  }
+  if ((pr.small || []).length){
+    const o = el('div', {class:'opt'}, el('h4', null, el('span', {class:'tag t-sm', text:'Option C'}), 'Several small projects'));
+    pr.small.forEach(s => o.append(el('div', {style:'margin-top:8px'},
+      el('strong', {text: s.title || ''}), s.hours ? el('span', {class:'mut small', text:'  · ' + s.hours + ' h'}) : null, s.level ? el('span', {class:'chip', style:'margin-left:8px', text:s.level}) : null,
+      el('div', {class:'small', text: s.outcome || ''}),
+      el('div', {class:'small mut', text:'Covers: ' + (s.covers || []).join(', ')}))));
+    box.append(o);
+  }
+  return box;
+}
+function expBlock(p){
+  const b = el('div');
+  if (!(p.experience || []).length){ b.append(el('div', {class:'mut small', text:'No separate roles found.'})); return b; }
+  p.experience.forEach(x => b.append(el('div', {class:'opt'},
+    el('h4', {text:[x.title, x.company].filter(Boolean).join(' at ')}),
+    x.period ? el('div', {class:'mut small', text:x.period}) : null,
+    list(x.tasks), x.tools && x.tools.length ? el('div', null, chips(x.tools)) : null)));
+  return b;
+}
+function deprojectZone(p){
+  const zone = el('div', {class:'dep'});
+  const pr = projOf(p);
+  async function run(){
+    btn.disabled = true; st.textContent = 'Designing projects...';
+    try {
+      const brief = JSON.stringify({role:p.role, company:p.company, summary:p.summary, experience:p.experience, skills:p.skills.map(s => s.name + ' (' + s.depth + ')')});
+      const out = await askJSON(DEPROJECT.replace(LEARNER, learner()) + '\n\nEXPERIENCE:\n' + brief.slice(0, 14000), st);
+      local.proj[p.id] = {big:out.big || null, incident:out.incident || null, small:out.small || []};
+      const mine = local.added.find(x => x.id === p.id); if (mine) mine.projects = local.proj[p.id];
+      save(); renderProfiles();
+    } catch (e) { st.textContent = 'Could not deproject: ' + (e && e.message || e); btn.disabled = false; }
+  }
+  const btn = el('button', {class:'go2', text: pr ? 'Deproject again' : 'Deproject this experience into projects'});
+  const st = el('span', {class:'mut small', style:'margin-left:10px'});
+  btn.addEventListener('click', run);
+  if (pr){
+    zone.className = '';
+    zone.append(el('h3', {text:'Projects to get this knowledge'}), projectsBlock(pr), el('div', {style:'margin-top:10px'}, btn, st));
+    btn.className = 'ghost';
+  } else {
+    zone.append(el('div', {class:'small mut', style:'margin-bottom:8px', text:'Step 3: get one big project, a troubleshooting project, or several small projects for this experience. Then open Skills dashboard to go deeper on each skill.'}), btn, st);
+  }
+  return zone;
+}
+
+function profileDetail(p){
+  const back = el('button', {class:'ghost sm', text:'← All profiles'});
+  back.addEventListener('click', () => { openId = null; renderProfiles(); });
+  const del = el('button', {class:'ghost sm', text:'Delete'});
+  del.addEventListener('click', () => {
+    if (!del.dataset.sure){ del.dataset.sure = 1; del.textContent = 'Tap again to delete'; return; }
+    if (!local.added.some(s => s.id === p.id)) local.removed.push(p.id); else local.added = local.added.filter(x => x.id !== p.id);
+    save(); refreshCount(); openId = null; renderProfiles();
+  });
+  const bycat = {};
+  (p.skills || []).forEach(s => (bycat[s.category] = bycat[s.category] || []).push(s));
+  const sk = el('div');
+  Object.keys(bycat).sort().forEach(c => {
+    sk.append(el('div', {class:'small mut', style:'margin-top:8px', text:c}));
+    sk.append(el('div', null, bycat[c].map(s => el('span', {class:'chip ' + depthClass(s.depth), title:s.evidence || '', text:s.name + ' · ' + s.depth}))));
+  });
+  return el('div', null, el('div', {class:'row', style:'margin-bottom:10px;justify-content:space-between'}, back, del),
+    el('div', {class:'card'},
+      el('div', {class:'head'}, el('div', null, el('h2', {text:p.person || p.name}), p.person ? el('div', {class:'small', text:p.name}) : null,
+        el('div', {class:'mut small', text:[p.role, p.company, p.level !== 'unknown' ? p.level : ''].filter(Boolean).join(' · ')}),
+        p.link ? el('a', {href:p.link, target:'_blank', rel:'noopener', class:'small', style:'color:var(--ac)', text:'Open profile'}) : null)),
+      el('p', {class:'small', text:p.summary}),
+      el('h3', {text:'Experience: each role and what they do'}), expBlock(p),
+      el('h3', {text:'Tools and technologies'}), sk,
+      el('details', null, el('summary', {text:'Overall responsibilities'}), list(p.responsibilities)),
+      p.raw ? el('details', null, el('summary', {text:'Original text'}), el('pre', {class:'small', style:'white-space:pre-wrap;color:var(--mut)', text:p.raw})) : null,
+      deprojectZone(p)));
+}
+
+function renderProfiles(){
+  const a = all(), box = $('plist'); box.textContent = '';
+  if (!a.length){ box.append(el('div', {class:'card mut', text:'No profiles yet. Start in the New profile tab.'})); return; }
+  const cur = openId && a.find(p => p.id === openId);
+  if (cur){ box.append(profileDetail(cur)); return; }
+  a.forEach(p => {
+    const done = !!projOf(p);
+    const top = (p.skills || []).filter(s => s.depth === 'hands-on').slice(0, 5);
+    const row = el('div', {class:'card prow', role:'button', tabindex:'0'},
+      el('div', null, el('h2', {style:'margin:0', text:p.person || p.name}),
+        p.person ? el('div', {class:'small', text:p.name}) : null,
+        el('div', {class:'mut small', text:[p.role, p.company].filter(Boolean).join(' · ') + ' · ' + (p.skills || []).length + ' skills'}),
+        el('div', null, top.map(s => el('span', {class:'chip h', text:s.name})))),
+      el('span', {class:'badge ' + (done ? 'b-ok' : 'b-no'), text: done ? 'Deprojected' : 'Not deprojected yet'}));
+    const go = () => { openId = p.id; renderProfiles(); window.scrollTo(0, 0); };
+    row.addEventListener('click', go);
+    row.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+    box.append(row);
+  });
+}
+
+// Skills dashboard
+const LV = ['0 Not started','1 Heard of it','2 Learning','3 With help','4 Alone','5 Can teach'];
+function aggregate(){
+  const m = {}, a = all();
+  a.forEach(p => { const seen = new Set(); (p.skills || []).forEach(s => {
+    const k = s.name.toLowerCase(); if (seen.has(k)) return; seen.add(k);
+    const r = m[k] = m[k] || {key:k, name:s.name, cat:s.category, n:0, hands:0, ev:[]}; r.n++; if (s.depth === 'hands-on') r.hands++;
+    if (s.evidence && r.ev.length < 3) r.ev.push(s.evidence); }); });
+  const total = a.length;
+  const rows = Object.values(m).map(r => {
+    const lv = (local.lv[r.key] || {}).level || 0;
+    r.lv = lv; r.demand = total ? r.n / total : 0;
+    r.pri = Math.round(r.demand * (1 + 0.5 * (r.hands / Math.max(r.n, 1))) * (5 - lv) / 5 * 100);
+    return r; });
+  rows.sort((x, y) => y.n - x.n || y.hands - x.hands || x.name.localeCompare(y.name));
+  return {rows, total};
+}
+function renderDash(){
+  const {rows, total} = aggregate(), box = $('agg'); box.textContent = ''; $('tiles').textContent = ''; $('next').textContent = '';
+  if (!total){ box.append(el('div', {class:'mut', style:'padding:8px 0', text:'Add and analyze profiles to see the dashboard.'})); return; }
+  const top = rows.slice(0, 30);
+  const wsum = top.reduce((s, r) => s + r.demand, 0) || 1;
+  const ready = Math.round(top.reduce((s, r) => s + r.demand * r.lv / 5, 0) / wsum * 100);
+  const learned = rows.filter(r => r.lv >= 4).length, learning = rows.filter(r => r.lv >= 1 && r.lv < 4).length;
+  [['Profiles analyzed', total], ['Skills found', rows.length], ['Role match', ready + '%'], ['Skills at level 4+', learned], ['In progress', learning]]
+    .forEach(([l, v]) => $('tiles').append(el('div', {class:'tile'}, el('b', {text:String(v)}), el('span', {text:l}))));
+  const nx = rows.filter(r => r.lv < 4).sort((a, b) => b.pri - a.pri).slice(0, 6);
+  if (!nx.length) $('next').append(el('div', {class:'mut small', text:'You are at level 4+ on every skill found. Add more profiles.'}));
+  nx.forEach((r, i) => $('next').append(el('div', {class:'small', style:'padding:4px 0'}, (i + 1) + '. ', el('strong', {text:r.name}), ' · ' + r.cat + ' · in ' + r.n + '/' + total + ' profiles · priority ' + r.pri)));
+  top.forEach(r => {
+    const sel = el('select', null, LV.map((t, i) => el('option', {value:String(i), text:t})));
+    sel.value = String(r.lv);
+    sel.addEventListener('change', () => { local.lv[r.key] = {level:+sel.value}; save(); renderDash(); });
+    const dBtn = el('button', {class:'ghost sm', text: local.depth[r.key] ? 'View depth' : 'Go deeper'});
+    const dBox = el('div', {style:'grid-column:1/-1', hidden:'hidden'});
+    dBtn.addEventListener('click', () => deepen(r, dBtn, dBox));
+    box.append(el('div', {class:'skrow'},
+      el('div', null, el('strong', {text:r.name}), el('div', {class:'mut small', text:r.cat})),
+      el('div', {class:'bar'}, el('i', {style:'width:' + Math.round(r.demand * 100) + '%'})),
+      el('div', {class:'small', text:r.n + '/' + total + (r.hands ? ' ●' : '')}),
+      sel, el('div', {class:'pri', text:String(r.pri)}), dBtn, dBox));
+    if (local.depth[r.key]) { /* shown on click */ }
+  });
+}
+function depthView(d){
+  const b = el('div', {class:'opt'});
+  b.append(el('div', {class:'small', text:d.what || ''}), el('h3', {text:'Why it is in demand'}), el('div', {class:'small', text:d.why || ''}),
+    el('h3', {text:'What to learn'}), list(d.concepts), el('h3', {text:'Hands-on practice'}), list(d.practice), el('h3', {text:'Interview questions'}), list(d.interview));
+  return b;
+}
+async function deepen(r, btn, box){
+  if (!box.hidden && box.textContent){ box.hidden = true; return; }
+  box.hidden = false;
+  if (local.depth[r.key]){ box.textContent = ''; box.append(depthView(local.depth[r.key])); return; }
+  btn.disabled = true; box.textContent = 'Working...';
+  try {
+    const ev = r.ev.join(' | ');
+    const out = await askJSON('Explain a skill in depth for a learner. ' + learner() + 'Skill: ' + r.name + ' (category ' + r.cat + '). It appears in ' + r.n + ' of ' + (aggregate().total) + ' target-role profiles. Evidence from profiles: ' + ev + '\nReturn ONLY JSON: {"what":"2 sentences","why":"why target roles ask for it","concepts":["8-10 concrete topics in learning order"],"practice":["4-6 hands-on exercises, concrete, buildable at home"],"interview":["6 interview questions"]}', box);
+    local.depth[r.key] = {what:String(out.what||''), why:String(out.why||''), concepts:(out.concepts||[]).map(String), practice:(out.practice||[]).map(String), interview:(out.interview||[]).map(String)};
+    save(); box.textContent = ''; box.append(depthView(local.depth[r.key])); btn.textContent = 'View depth';
+  } catch (e) { box.textContent = 'Could not load: ' + (e && e.message || e); }
+  finally { btn.disabled = false; }
+}
+
+$('advise').addEventListener('click', async () => {
+  const {rows, total} = aggregate(); $('advout').hidden = true;
+  if (!total){ $('advstatus').textContent = 'Add profiles first.'; return; }
+  $('advise').disabled = true; $('advstatus').textContent = 'Thinking...';
+  try {
+    const lines = rows.slice(0, 40).map(r => r.name + ' [' + r.cat + '] in ' + r.n + '/' + total + ' profiles, hands-on ' + r.hands + ', my level ' + r.lv + '/5').join('\n');
+    const roles = all().map(p => p.name).join('; ');
+    const r = await askRaw(learner() + 'Profiles analyzed: ' + roles + '\nSkills across the profiles with my current level:\n' + lines + '\n\nWrite plain text, under 500 words, no tables: (1) which skills are most in demand and which come up most in hands-on work, (2) which my level already covers and where my biggest gaps are, (3) a plan for the next 30 days in order, (4) what to learn after that, (5) one honest caution if the profiles do not match my target role well. Base everything only on the data above.', $('advstatus'), t => { $('advout').hidden = false; $('advout').textContent = t; });
+    $('advout').hidden = false; $('advout').textContent = r.text; $('advstatus').textContent = '';
+  } catch (e) { $('advstatus').textContent = 'Could not analyze: ' + (e && e.message || e); }
+  finally { $('advise').disabled = false; }
+});
+
+// Backup
+$('copy').addEventListener('click', async () => {
+  const data = JSON.stringify({profiles: all().map(p => Object.assign({}, p, {projects: projOf(p)})), lv: local.lv, depth: local.depth});
+  try { await navigator.clipboard.writeText(data); $('copied').textContent = 'Copied.'; }
+  catch (e) { $('copied').textContent = 'Copy blocked. Select the text below.'; $('imp').value = data; }
+});
+$('restore').addEventListener('click', () => {
+  try {
+    let d = JSON.parse($('imp').value); if (Array.isArray(d)) d = {profiles:d};
+    (d.profiles || []).forEach(p => { if (p && p.id && !all().some(x => x.id === p.id)) local.added.push(p); });
+    Object.assign(local.lv, d.lv || {}); Object.assign(local.depth, d.depth || {});
+    save(); $('copied').textContent = 'Restored.'; refreshCount();
+  } catch (e) { $('copied').textContent = 'That is not valid data.'; }
+});
+
+function learner(){
+  const m = local.me;
+  if (!m || !(m.job || m.does || m.knows || m.about)) return LEARNER + 'Judge the learner level from this background and keep projects moderate. ';
+  const lv = m.level || 'auto';
+  const rule = lv === 'beginner' ? 'The learner is a BEGINNER: order the small projects from beginner to advanced, and grow the big project phase by phase from simple foundations. '
+    : lv === 'intermediate' ? 'The learner is INTERMEDIATE: start at intermediate level and finish at advanced. '
+    : (lv === 'advanced' || lv === 'pro') ? 'The learner is ADVANCED or PRO: skip basics and make projects advanced or production-grade (scale, security, cost, reliability, SLOs, failure handling). '
+    : 'Judge the learner level from the background: if they look like a beginner order projects from beginner to advanced, if advanced make them pro-level. ';
+  return 'Learner background, written by the learner. Job: ' + (m.job || '-') + '. What they do: ' + (m.does || '-') + '. What they know: ' + (m.knows || '-') + '. Goal: ' + (m.goal || '-') + '. Extra: ' + (m.about || '-') + '. Self-rated level: ' + lv + '. ' + rule + 'Build on what they already know and spend project time on the gaps. ';
+}
+function fillMe(){ const m = local.me || {}; $('me-job').value = m.job || ''; $('me-level').value = m.level || 'auto'; $('me-does').value = m.does || ''; $('me-knows').value = m.knows || ''; $('me-goal').value = m.goal || ''; $('me-about').value = m.about || ''; }
+fillMe();
+$('me-save').addEventListener('click', async () => {
+  local.me = {job: $('me-job').value.trim(), level: $('me-level').value, does: $('me-does').value.trim(), knows: $('me-knows').value.trim(), goal: $('me-goal').value.trim(), about: $('me-about').value.trim()};
+  save(); $('me-status').textContent = 'Saved. Projects you deproject from now on use this.';
+});
+
+function refreshCount(){ const n = all().length; $('cnt').textContent = n ? '(' + n + ')' : ''; }
+refreshCount();
+</script>
+</body>
+</html>

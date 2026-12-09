@@ -1,0 +1,11 @@
+{
+  "name": "skills-mapper",
+  "owner": { "name": "loverobusta" },
+  "plugins": [
+    {
+      "name": "skills-mapper",
+      "source": "./plugins/skills-mapper",
+      "description": "Turn the LinkedIn experience of people in your target role into skills, gaps and practice projects."
+    }
+  ]
+}
