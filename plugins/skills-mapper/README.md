@@ -12,7 +12,7 @@ Skills Mapper turns the public work experience of people in the role you want in
 ## What is inside
 
 - `skills/linkedin-profile-deprojector`: the skill that does the analysis in chat.
-- `app/skills-dashboard.html`: a single-file dashboard to open as a Claude artifact. All data stays in your own browser. It makes no network calls of its own and only uses Claude's in-page capability that you approve.
+- The companion dashboard page lives outside this plugin, in the repository folder `app/skills-dashboard.html`. Open it as a Claude artifact. All data stays in your own browser.
 
 ## Privacy
 

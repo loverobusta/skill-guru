@@ -1,9 +1,18 @@
 {
   "name": "skills-mapper",
   "displayName": "Skills Mapper",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Read the experience of people in a target role, list their tools and tasks, and propose projects (big, troubleshooting, small) fitted to your own level.",
-  "author": { "name": "loverobusta" },
+  "author": {
+    "name": "loverobusta"
+  },
   "license": "MIT",
-  "keywords": ["career", "skills", "devops", "mlops", "projects"]
+  "keywords": [
+    "career",
+    "skills",
+    "devops",
+    "mlops",
+    "projects"
+  ],
+  "icon": ".claude-plugin/icon.png"
 }
