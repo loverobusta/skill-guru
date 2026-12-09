@@ -14,8 +14,8 @@
     "projects"
   ],
   "icon": ".claude-plugin/icon.png",
-  "privacyPolicyUrl": "https://github.com/loverobusta/skills-mapper-plugin/blob/main/PRIVACY.md",
-  "supportUrl": "https://github.com/loverobusta/skills-mapper-plugin/issues",
-  "homepage": "https://github.com/loverobusta/skills-mapper-plugin",
-  "repository": "https://github.com/loverobusta/skills-mapper-plugin"
+  "privacyPolicyUrl": "https://github.com/loverobusta/skill-guru/blob/main/PRIVACY.md",
+  "supportUrl": "https://github.com/loverobusta/skill-guru/issues",
+  "homepage": "https://github.com/loverobusta/skill-guru",
+  "repository": "https://github.com/loverobusta/skill-guru"
 }

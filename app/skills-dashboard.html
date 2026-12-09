@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>skills mapper dashboard</title>
-<meta name="claude:search" content="A personal skills analyser dashboard. It reads the work experience of people in similar job roles, turns it into practice projects (one big, one troubleshooting, several small), charts which skills are most requested, and tracks what you know with a tickable skill checklist and a project bucket with reminders. Dark, colourful dashboard with rings, bars, a skills heat map and a sticky checklist sidebar.">
+<meta name="claude:search" content="A personal Skill Guru dashboard. It reads the work experience of people in similar job roles, turns it into practice projects (one big, one troubleshooting, several small), charts which skills are most requested, and tracks what you know with a tickable skill checklist and a project bucket with reminders. Dark, colourful dashboard with rings, bars, a skills heat map and a sticky checklist sidebar.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -149,7 +149,7 @@ input[type=date]{width:auto;padding:5px 9px}
 <div class="wrap">
   <div class="brand">
     <div class="logo"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#06222a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.4"/><circle cx="18" cy="8" r="2.4"/><circle cx="12" cy="18" r="2.4"/><path d="M8 7l8 1M7 8l4 8M17 10l-4 6"/></svg></div>
-    <div><h1>Skills Analyser</h1><p class="sub">Learn from the people in the roles you want. Real experience in, practice projects and a skill checklist out.</p></div>
+    <div><h1>Skill Guru</h1><p class="sub">Learn from the people in the roles you want. Real experience in, practice projects and a skill checklist out.</p></div>
   </div>
 
   <nav class="nav" id="tabs"></nav>
@@ -256,7 +256,7 @@ input[type=date]{width:auto;padding:5px 9px}
   <section id="v-reads" class="pane" hidden>
     <div class="card">
       <h2 style="margin:0">Daily reads</h2>
-      <p class="mut small" style="margin:4px 0 0">Architecture write-ups, workflows and official guides from big companies. They are ordered by the skills you still need to learn, using your Skills analyser dashboard.</p>
+      <p class="mut small" style="margin:4px 0 0">Architecture write-ups, workflows and official guides from big companies. They are ordered by the skills you still need to learn, using your Skill Guru dashboard.</p>
       <div class="row" style="margin-top:14px">
         <label class="chk" style="margin:0">Links per day <select id="r-n"><option>3</option><option>5</option><option>8</option><option>10</option></select></label>
         <label class="chk" style="margin:0"><input type="checkbox" id="r-wk"> Skip weekends</label>
@@ -341,7 +341,7 @@ const ICONS = {
   jobs: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 012-2h2a2 2 0 012 2v2"/>',
   data: '<path d="M12 3v12M7 10l5 5 5-5M4 20h16"/>'
 };
-const TABS = [['me', 'My skills', 'used to craft projects'], ['find', 'Find profiles', ''], ['add', 'Add profile', ''], ['profiles', 'Shortlisted profiles', ''], ['bucket', 'Project bucket', ''], ['agg', 'Skills analyser dashboard', ''], ['reads', 'Daily reads', ''], ['jobs', 'Jobs', ''], ['data', 'Backup', '']];
+const TABS = [['me', 'My skills', 'used to craft projects'], ['find', 'Find profiles', ''], ['add', 'Add profile', ''], ['profiles', 'Shortlisted profiles', ''], ['bucket', 'Project bucket', ''], ['agg', 'Skill Guru dashboard', ''], ['reads', 'Daily reads', ''], ['jobs', 'Jobs', ''], ['data', 'Backup', '']];
 TABS.forEach(([id, label, sub]) => {
   const b = el('button', {class:'tab', 'data-t':id});
   const ic = svg('svg', {viewBox:'0 0 24 24'}); ic.innerHTML = ICONS[id]; b.append(ic, el('span', {text:label}));
@@ -535,7 +535,7 @@ function deprojectZone(p){
     zone.append(el('h3', {text:'Projects to get this knowledge'}), projectsBlock(pr, p), el('div', {style:'margin-top:12px'}, btn, st));
     btn.className = 'ghost';
   } else {
-    zone.append(el('div', {class:'small mut', style:'margin-bottom:10px', text:'Get one big project, a troubleshooting project, or several small projects for this experience. Then open the Skills analyser dashboard to go deeper on each skill.'}), btn, st);
+    zone.append(el('div', {class:'small mut', style:'margin-bottom:10px', text:'Get one big project, a troubleshooting project, or several small projects for this experience. Then open the Skill Guru dashboard to go deeper on each skill.'}), btn, st);
   }
   return zone;
 }
@@ -729,7 +729,7 @@ function renderBucket(){
 }
 $('b-sort').addEventListener('change', () => { local.bs = $('b-sort').value; save(); renderBucket(); });
 
-/* ---------- skills analyser dashboard ---------- */
+/* ---------- Skill Guru dashboard ---------- */
 const LV = ['0 Not started','1 Heard of it','2 Learning','3 With help','4 Alone','5 Can teach'];
 function aggregate(){
   const m = {}, a = all();
