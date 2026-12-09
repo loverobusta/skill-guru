@@ -10,6 +10,10 @@ Skills Mapper turns the public work experience of people in the role you want in
    - **Which skills and sections are most used.** After you review several profiles from the same domain, it ranks which skills, tools and areas come up most often in these kinds of companies, so you see what the market actually asks for and where you stand.
    - **Really hands-on practice.** It deprojects what each person actually did into projects you can build: one big end-to-end project, a troubleshooting project built around a realistic incident, or several small projects of two to six hours. Difficulty is fitted to your own level, from beginner to pro.
 
+## First run: sign in and permissions
+
+On first use the skill asks you to sign in to your own LinkedIn in the browser (it never asks for or types your password). It then lists what it will do and asks you to allow each item: open LinkedIn to search, read the experience page of each profile you pick, and save professional details only. It never messages, connects, follows or submits forms. It checks that you are signed in before it starts. If you decline the browser, you can paste the Experience text instead.
+
 ## What is inside
 
 - `skills/linkedin-profile-deprojector`: the skill that does the analysis in chat.
