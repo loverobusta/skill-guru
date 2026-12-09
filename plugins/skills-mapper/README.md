@@ -2,12 +2,12 @@
 
 Skills Mapper turns the public work experience of people in the role you want into a plan you can act on. You give it a profile's Experience text, and it lists what that person works on, which tools they use and how deeply, then proposes practice projects so you can build the same knowledge.
 
-## What it does
+## How it works
 
-- Reads pasted profile text, or a profile page you have open in a browser where you are already signed in, and lists roles, tasks and tools in the person's own words.
-- Deprojects the experience into three options: one big end-to-end project, a troubleshooting project built around a realistic incident, or several small projects of two to six hours.
-- Fits project difficulty to your own level: beginners get projects ordered from beginner to advanced, advanced users get production-grade ones.
-- Ranks the most requested skills across many profiles and compares them with your own level.
+1. **Scan.** It first reads a person's profile and their experience, role by role: the tasks they describe, the tools they use and how deeply (hands-on, working, mentioned).
+2. **Then two main things.**
+   - **Which skills and sections are most used.** After you review several profiles from the same domain, it ranks which skills, tools and areas come up most often in these kinds of companies, so you see what the market actually asks for and where you stand.
+   - **Really hands-on practice.** It deprojects what each person actually did into projects you can build: one big end-to-end project, a troubleshooting project built around a realistic incident, or several small projects of two to six hours. Difficulty is fitted to your own level, from beginner to pro.
 
 ## What is inside
 
