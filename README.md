@@ -104,3 +104,7 @@ MIT
 ## Build the whole app from a prompt
 
 Paste the contents of [PROMPT.md](PROMPT.md) into a Claude chat that can publish artifacts, and Claude builds Skill Guru for you as a private page. Installing the `skill-guru` plugin also adds the same instructions as the `build-skill-guru-app` skill, so you can just say "build the Skill Guru app". The ready-made page is in [app/skills-dashboard.html](app/skills-dashboard.html) if you want to start from it.
+
+## Full app build
+
+`app/skill-guru-full/` holds the complete current app (Guruji tests and topics, market read, Growth tab, cross-device sync). See its README. Unlike the plugin's `app/skills-dashboard.html`, it syncs personal phone, email and resumes to a private artifact database.
